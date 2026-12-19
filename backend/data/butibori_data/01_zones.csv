@@ -1,0 +1,7 @@
+zone_id,zone_name,population_2026_est,priority_weight,esr_capacity_kl,baseline_loss_fraction,character,pipe_length_km,avg_pipe_age_years,pop_growth_pct_yr
+Z1,Butibori Gaothan,5600,1.0,450,0.24,"Old town, mixed",14.2,32,1.2
+Z2,Market & Bus Stand,3900,1.1,300,0.19,Commercial,8.5,24,1.0
+Z3,Nagar Parishad Colony,4300,1.0,350,0.14,Residential,11.0,15,1.8
+Z4,Hospital & Schools,2800,1.5,250,0.17,Institutional,6.1,20,0.8
+Z5,Low-income wards,5200,1.4,300,0.31,"Dense, old pipes",13.8,38,1.5
+Z6,MIDC-side Layouts,3100,1.0,200,0.12,"New layouts, workers",7.4,8,3.5

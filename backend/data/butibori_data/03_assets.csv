@@ -1,0 +1,36 @@
+asset_id,asset_type,description,zone_id,capacity_kl,rating_kw_or_mld,install_year
+SRC1,source,Bulk supply inlet (MIDC/river scheme),ALL,,3.4,2007
+ESR-Z1,esr,ESR Butibori Gaothan,Z1,450.0,,2006
+BFM-Z1,bulk_flow_meter,Zone inlet meter Butibori Gaothan,Z1,,,2010
+PT-Z1,pressure_transmitter,Pressure sensor Butibori Gaothan,Z1,,,2019
+ESR-Z2,esr,ESR Market & Bus Stand,Z2,300.0,,2020
+BFM-Z2,bulk_flow_meter,Zone inlet meter Market & Bus Stand,Z2,,,2013
+PT-Z2,pressure_transmitter,Pressure sensor Market & Bus Stand,Z2,,,2020
+ESR-Z3,esr,ESR Nagar Parishad Colony,Z3,350.0,,2020
+BFM-Z3,bulk_flow_meter,Zone inlet meter Nagar Parishad Colony,Z3,,,2012
+PT-Z3,pressure_transmitter,Pressure sensor Nagar Parishad Colony,Z3,,,2022
+ESR-Z4,esr,ESR Hospital & Schools,Z4,250.0,,2010
+BFM-Z4,bulk_flow_meter,Zone inlet meter Hospital & Schools,Z4,,,2009
+PT-Z4,pressure_transmitter,Pressure sensor Hospital & Schools,Z4,,,2017
+ESR-Z5,esr,ESR Low-income wards,Z5,300.0,,2017
+BFM-Z5,bulk_flow_meter,Zone inlet meter Low-income wards,Z5,,,2007
+PT-Z5,pressure_transmitter,Pressure sensor Low-income wards,Z5,,,2020
+ESR-Z6,esr,ESR MIDC-side Layouts,Z6,200.0,,2008
+BFM-Z6,bulk_flow_meter,Zone inlet meter MIDC-side Layouts,Z6,,,2020
+PT-Z6,pressure_transmitter,Pressure sensor MIDC-side Layouts,Z6,,,2005
+PMP1,pump,Pump 1 (WTP/sump),ALL,,75.0,2020
+PMP2,pump,Pump 2 (WTP/sump),ALL,,75.0,2019
+PMP3,pump,Pump 3 (WTP/sump),ALL,,55.0,2019
+PMP4,pump,Pump 4 (WTP/sump),ALL,,55.0,2017
+VLV01,valve,Zone valve 01,Z1,,,2013
+VLV02,valve,Zone valve 02,Z1,,,2018
+VLV03,valve,Zone valve 03,Z2,,,2010
+VLV04,valve,Zone valve 04,Z2,,,2019
+VLV05,valve,Zone valve 05,Z3,,,2015
+VLV06,valve,Zone valve 06,Z3,,,2013
+VLV07,valve,Zone valve 07,Z4,,,2014
+VLV08,valve,Zone valve 08,Z4,,,2015
+VLV09,valve,Zone valve 09,Z5,,,2005
+VLV10,valve,Zone valve 10,Z5,,,2007
+VLV11,valve,Zone valve 11,Z6,,,2009
+VLV12,valve,Zone valve 12,Z6,,,2007
