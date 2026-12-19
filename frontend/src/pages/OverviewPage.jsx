@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   Activity,
   AlertTriangle,
@@ -31,6 +31,8 @@ import StatusBadge from '../components/StatusBadge'
 import { exportToCsv } from '../utils/csvExport'
 import { formatLiters, formatNumber, formatScenarioLabel } from '../utils/formatters'
 
+import Localize from '../utils/localize'
+
 export default function OverviewPage({
   data,
   history24h,
@@ -38,9 +40,17 @@ export default function OverviewPage({
   scenario,
   onChangeScenario,
   onNavigate,
+  language = 'en',
+  onChangeLanguage,
 }) {
   const [chartMode, setChartMode] = useState('24h') // '24h' | 'live'
   const [exportMsg, setExportMsg] = useState('')
+
+  const copy = {
+    en: { language: 'Language', map: '3D Network Map', pipeline: 'Pipeline Structure', forecast: 'AI Forecast', allocation: 'Smart Allocation', reservoirs: 'Reservoirs', datasets: '13 CSV Datasets', restore: 'Restore Normal', leakage: 'Test Leakage Alert', export: 'Export Snapshot', inflow: 'Total Network Inflow', pressure: 'Avg Distribution Pressure', nextDay: 'Next-Day AI Forecast', alerts: 'Active Anomalies & Alerts', flowChart: '24-Hour Diurnal Flow Profile (Demo)', liveChart: 'Live Streaming Network Flow (Demo)', aggregate: 'Aggregate inlet vs. accounted outlet flow across 5 illustrative zones', profile: '24h Profile', live: 'Live Stream', details: 'Details', activeAlerts: 'Active System Alerts', checks: 'Real-time anomaly & tank checks', manage: 'Manage', noAlerts: 'No Active Alerts', expected: 'All 5 illustrative zones are operating within expected thresholds.', simulate: 'Simulate Leakage Scenario', comparison: 'Zone Flow Comparison', zoneFlow: 'Inlet vs. Outlet L/min across illustrative zones', hydraulics: 'Hydraulics â†’', telemetry: 'Illustrative Zone Telemetry Summary', simulated: 'Simulated sensor readings â€” not official Butibori ward measurements', viewMap: 'View 3D Map â†’', zone: 'Zone', inlet: 'Inlet', tank: 'Tank', status: 'Status', actions: 'Actions', attention: 'Attention', normal: 'Normal', monitor: 'Monitor' },
+    hi: { language: 'à¤­à¤¾à¤·à¤¾', map: '3D à¤¨à¥‡à¤Ÿà¤µà¤°à¥à¤• à¤®à¤¾à¤¨à¤šà¤¿à¤¤à¥à¤°', pipeline: 'à¤ªà¤¾à¤‡à¤ªà¤²à¤¾à¤‡à¤¨ à¤¸à¤‚à¤°à¤šà¤¨à¤¾', forecast: 'AI à¤ªà¥‚à¤°à¥à¤µà¤¾à¤¨à¥à¤®à¤¾à¤¨', allocation: 'à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤†à¤µà¤‚à¤Ÿà¤¨', reservoirs: 'à¤œà¤²à¤¾à¤¶à¤¯', datasets: '13 CSV à¤¡à¥‡à¤Ÿà¤¾ à¤¸à¥‡à¤Ÿ', restore: 'à¤¸à¤¾à¤®à¤¾à¤¨à¥à¤¯ à¤¸à¥à¤¥à¤¿à¤¤à¤¿ à¤¬à¤¹à¤¾à¤² à¤•à¤°à¥‡à¤‚', leakage: 'à¤°à¤¿à¤¸à¤¾à¤µ à¤…à¤²à¤°à¥à¤Ÿ à¤œà¤¾à¤à¤šà¥‡à¤‚', export: 'à¤¸à¥à¤¨à¥ˆà¤ªà¤¶à¥‰à¤Ÿ à¤¨à¤¿à¤°à¥à¤¯à¤¾à¤¤ à¤•à¤°à¥‡à¤‚', inflow: 'à¤•à¥à¤² à¤¨à¥‡à¤Ÿà¤µà¤°à¥à¤• à¤œà¤² à¤ªà¥à¤°à¤µà¤¾à¤¹', pressure: 'à¤”à¤¸à¤¤ à¤µà¤¿à¤¤à¤°à¤£ à¤¦à¤¬à¤¾à¤µ', nextDay: 'à¤…à¤—à¤²à¥‡ à¤¦à¤¿à¤¨ à¤•à¤¾ AI à¤ªà¥‚à¤°à¥à¤µà¤¾à¤¨à¥à¤®à¤¾à¤¨', alerts: 'à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤µà¤¿à¤¸à¤‚à¤—à¤¤à¤¿à¤¯à¤¾à¤ à¤”à¤° à¤…à¤²à¤°à¥à¤Ÿ', flowChart: '24 à¤˜à¤‚à¤Ÿà¥‡ à¤•à¤¾ à¤œà¤² à¤ªà¥à¤°à¤µà¤¾à¤¹ (à¤¡à¥‡à¤®à¥‹)', liveChart: 'à¤²à¤¾à¤‡à¤µ à¤¨à¥‡à¤Ÿà¤µà¤°à¥à¤• à¤œà¤² à¤ªà¥à¤°à¤µà¤¾à¤¹ (à¤¡à¥‡à¤®à¥‹)', aggregate: '5 à¤‰à¤¦à¤¾à¤¹à¤°à¤£ à¤•à¥à¤·à¥‡à¤¤à¥à¤°à¥‹à¤‚ à¤®à¥‡à¤‚ à¤•à¥à¤² à¤‡à¤¨à¤²à¥‡à¤Ÿ à¤”à¤° à¤†à¤‰à¤Ÿà¤²à¥‡à¤Ÿ à¤ªà¥à¤°à¤µà¤¾à¤¹', profile: '24 à¤˜à¤‚à¤Ÿà¥‡ à¤•à¤¾ à¤µà¤¿à¤µà¤°à¤£', live: 'à¤²à¤¾à¤‡à¤µ à¤ªà¥à¤°à¤µà¤¾à¤¹', details: 'à¤µà¤¿à¤µà¤°à¤£', activeAlerts: 'à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤¸à¤¿à¤¸à¥à¤Ÿà¤® à¤…à¤²à¤°à¥à¤Ÿ', checks: 'à¤°à¥€à¤¯à¤²-à¤Ÿà¤¾à¤‡à¤® à¤µà¤¿à¤¸à¤‚à¤—à¤¤à¤¿ à¤”à¤° à¤Ÿà¥ˆà¤‚à¤• à¤œà¤¾à¤à¤š', manage: 'à¤ªà¥à¤°à¤¬à¤‚à¤§à¤¿à¤¤ à¤•à¤°à¥‡à¤‚', noAlerts: 'à¤•à¥‹à¤ˆ à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤…à¤²à¤°à¥à¤Ÿ à¤¨à¤¹à¥€à¤‚', expected: 'à¤¸à¤­à¥€ 5 à¤‰à¤¦à¤¾à¤¹à¤°à¤£ à¤•à¥à¤·à¥‡à¤¤à¥à¤° à¤¨à¤¿à¤°à¥à¤§à¤¾à¤°à¤¿à¤¤ à¤¸à¥€à¤®à¤¾ à¤®à¥‡à¤‚ à¤•à¤¾à¤® à¤•à¤° à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚à¥¤', simulate: 'à¤°à¤¿à¤¸à¤¾à¤µ à¤¸à¥à¤¥à¤¿à¤¤à¤¿ à¤•à¤¾ à¤…à¤¨à¥à¤•à¤°à¤£ à¤•à¤°à¥‡à¤‚', comparison: 'à¤•à¥à¤·à¥‡à¤¤à¥à¤°à¤µà¤¾à¤° à¤œà¤² à¤ªà¥à¤°à¤µà¤¾à¤¹ à¤¤à¥à¤²à¤¨à¤¾', zoneFlow: 'à¤‰à¤¦à¤¾à¤¹à¤°à¤£ à¤•à¥à¤·à¥‡à¤¤à¥à¤°à¥‹à¤‚ à¤®à¥‡à¤‚ à¤‡à¤¨à¤²à¥‡à¤Ÿ à¤”à¤° à¤†à¤‰à¤Ÿà¤²à¥‡à¤Ÿ à¤ªà¥à¤°à¤µà¤¾à¤¹', hydraulics: 'à¤¹à¤¾à¤‡à¤¡à¥à¤°à¥‹à¤²à¤¿à¤•à¥à¤¸ â†’', telemetry: 'à¤•à¥à¤·à¥‡à¤¤à¥à¤° à¤Ÿà¥‡à¤²à¥€à¤®à¥‡à¤Ÿà¥à¤°à¥€ à¤¸à¤¾à¤°à¤¾à¤‚à¤¶ (à¤‰à¤¦à¤¾à¤¹à¤°à¤£)', simulated: 'à¤¸à¤¿à¤®à¥à¤¯à¥à¤²à¥‡à¤Ÿà¥‡à¤¡ à¤¸à¥‡à¤‚à¤¸à¤° à¤°à¥€à¤¡à¤¿à¤‚à¤— â€” à¤†à¤§à¤¿à¤•à¤¾à¤°à¤¿à¤• à¤†à¤à¤•à¤¡à¤¼à¥‡ à¤¨à¤¹à¥€à¤‚', viewMap: '3D à¤®à¤¾à¤¨à¤šà¤¿à¤¤à¥à¤° à¤¦à¥‡à¤–à¥‡à¤‚ â†’', zone: 'à¤•à¥à¤·à¥‡à¤¤à¥à¤°', inlet: 'à¤‡à¤¨à¤²à¥‡à¤Ÿ', tank: 'à¤Ÿà¥ˆà¤‚à¤•', status: 'à¤¸à¥à¤¥à¤¿à¤¤à¤¿', actions: 'à¤•à¤¾à¤°à¥à¤°à¤µà¤¾à¤ˆ', attention: 'à¤§à¥à¤¯à¤¾à¤¨ à¤¦à¥‡à¤‚', normal: 'à¤¸à¤¾à¤®à¤¾à¤¨à¥à¤¯', monitor: 'à¤¨à¤¿à¤—à¤°à¤¾à¤¨à¥€' },
+    mr: { language: 'à¤­à¤¾à¤·à¤¾', map: '3D à¤¨à¥‡à¤Ÿà¤µà¤°à¥à¤• à¤¨à¤•à¤¾à¤¶à¤¾', pipeline: 'à¤ªà¤¾à¤‡à¤ªà¤²à¤¾à¤‡à¤¨ à¤°à¤šà¤¨à¤¾', forecast: 'AI à¤…à¤‚à¤¦à¤¾à¤œ', allocation: 'à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤µà¤¾à¤Ÿà¤ª', reservoirs: 'à¤œà¤²à¤¾à¤¶à¤¯', datasets: '13 CSV à¤¡à¥‡à¤Ÿà¤¾ à¤¸à¤‚à¤š', restore: 'à¤¸à¤¾à¤®à¤¾à¤¨à¥à¤¯ à¤¸à¥à¤¥à¤¿à¤¤à¥€ à¤ªà¥à¤¨à¥à¤¹à¤¾ à¤•à¤°à¤¾', leakage: 'à¤—à¤³à¤¤à¥€ à¤¸à¥‚à¤šà¤¨à¤¾ à¤¤à¤ªà¤¾à¤¸à¤¾', export: 'à¤¸à¥à¤¨à¥…à¤ªà¤¶à¥‰à¤Ÿ à¤¨à¤¿à¤°à¥à¤¯à¤¾à¤¤ à¤•à¤°à¤¾', inflow: 'à¤à¤•à¥‚à¤£ à¤¨à¥‡à¤Ÿà¤µà¤°à¥à¤• à¤œà¤²à¤ªà¥à¤°à¤µà¤¾à¤¹', pressure: 'à¤¸à¤°à¤¾à¤¸à¤°à¥€ à¤µà¤¿à¤¤à¤°à¤£ à¤¦à¤¾à¤¬', nextDay: 'à¤ªà¥à¤¢à¥€à¤² à¤¦à¤¿à¤µà¤¸à¤¾à¤šà¤¾ AI à¤…à¤‚à¤¦à¤¾à¤œ', alerts: 'à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤µà¤¿à¤¸à¤‚à¤—à¤¤à¥€ à¤†à¤£à¤¿ à¤¸à¥‚à¤šà¤¨à¤¾', flowChart: '24 à¤¤à¤¾à¤¸à¤¾à¤‚à¤šà¤¾ à¤œà¤²à¤ªà¥à¤°à¤µà¤¾à¤¹ (à¤¡à¥‡à¤®à¥‹)', liveChart: 'à¤¥à¥‡à¤Ÿ à¤¨à¥‡à¤Ÿà¤µà¤°à¥à¤• à¤œà¤²à¤ªà¥à¤°à¤µà¤¾à¤¹ (à¤¡à¥‡à¤®à¥‹)', aggregate: '5 à¤‰à¤¦à¤¾à¤¹à¤°à¤£ à¤•à¥à¤·à¥‡à¤¤à¥à¤°à¤¾à¤‚à¤¤à¥€à¤² à¤à¤•à¥‚à¤£ à¤‡à¤¨à¤²à¥‡à¤Ÿ à¤†à¤£à¤¿ à¤†à¤‰à¤Ÿà¤²à¥‡à¤Ÿ à¤ªà¥à¤°à¤µà¤¾à¤¹', profile: '24 à¤¤à¤¾à¤¸à¤¾à¤‚à¤šà¤¾ à¤†à¤²à¥‡à¤–', live: 'à¤¥à¥‡à¤Ÿ à¤ªà¥à¤°à¤µà¤¾à¤¹', details: 'à¤¤à¤ªà¤¶à¥€à¤²', activeAlerts: 'à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤¸à¤¿à¤¸à¥à¤Ÿà¤® à¤¸à¥‚à¤šà¤¨à¤¾', checks: 'à¤°à¥€à¤…à¤²-à¤Ÿà¤¾à¤‡à¤® à¤µà¤¿à¤¸à¤‚à¤—à¤¤à¥€ à¤†à¤£à¤¿ à¤Ÿà¤à¤• à¤¤à¤ªà¤¾à¤¸à¤£à¥€', manage: 'à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤¨', noAlerts: 'à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤¸à¥‚à¤šà¤¨à¤¾ à¤¨à¤¾à¤¹à¥€à¤¤', expected: 'à¤¸à¤°à¥à¤µ 5 à¤‰à¤¦à¤¾à¤¹à¤°à¤£ à¤•à¥à¤·à¥‡à¤¤à¥à¤°à¥‡ à¤…à¤ªà¥‡à¤•à¥à¤·à¤¿à¤¤ à¤®à¤°à¥à¤¯à¤¾à¤¦à¥‡à¤¤ à¤•à¤¾à¤°à¥à¤¯à¤°à¤¤ à¤†à¤¹à¥‡à¤¤.', simulate: 'à¤—à¤³à¤¤à¥€ à¤ªà¤°à¤¿à¤¸à¥à¤¥à¤¿à¤¤à¥€à¤šà¥‡ à¤…à¤¨à¥à¤•à¤°à¤£ à¤•à¤°à¤¾', comparison: 'à¤•à¥à¤·à¥‡à¤¤à¥à¤°à¤¨à¤¿à¤¹à¤¾à¤¯ à¤œà¤²à¤ªà¥à¤°à¤µà¤¾à¤¹ à¤¤à¥à¤²à¤¨à¤¾', zoneFlow: 'à¤‰à¤¦à¤¾à¤¹à¤°à¤£ à¤•à¥à¤·à¥‡à¤¤à¥à¤°à¤¾à¤‚à¤¤à¥€à¤² à¤‡à¤¨à¤²à¥‡à¤Ÿ à¤†à¤£à¤¿ à¤†à¤‰à¤Ÿà¤²à¥‡à¤Ÿ à¤ªà¥à¤°à¤µà¤¾à¤¹', hydraulics: 'à¤¹à¤¾à¤¯à¤¡à¥à¤°à¥‰à¤²à¤¿à¤•à¥à¤¸ â†’', telemetry: 'à¤•à¥à¤·à¥‡à¤¤à¥à¤° à¤Ÿà¥‡à¤²à¥€à¤®à¥‡à¤Ÿà¥à¤°à¥€ à¤¸à¤¾à¤°à¤¾à¤‚à¤¶ (à¤‰à¤¦à¤¾à¤¹à¤°à¤£)', simulated: 'à¤¸à¤¿à¤®à¥à¤¯à¥à¤²à¥‡à¤Ÿà¥‡à¤¡ à¤¸à¥‡à¤¨à¥à¤¸à¤° à¤µà¤¾à¤šà¤¨ â€” à¤…à¤§à¤¿à¤•à¥ƒà¤¤ à¤†à¤•à¤¡à¥‡à¤µà¤¾à¤°à¥€ à¤¨à¤¾à¤¹à¥€', viewMap: '3D à¤¨à¤•à¤¾à¤¶à¤¾ à¤ªà¤¹à¤¾ â†’', zone: 'à¤•à¥à¤·à¥‡à¤¤à¥à¤°', inlet: 'à¤‡à¤¨à¤²à¥‡à¤Ÿ', tank: 'à¤Ÿà¤¾à¤•à¥€', status: 'à¤¸à¥à¤¥à¤¿à¤¤à¥€', actions: 'à¤•à¥ƒà¤¤à¥€', attention: 'à¤²à¤•à¥à¤· à¤¦à¥à¤¯à¤¾', normal: 'à¤¸à¤¾à¤®à¤¾à¤¨à¥à¤¯', monitor: 'à¤¨à¤¿à¤°à¥€à¤•à¥à¤·à¤£' },
+  }[language]
 
   const zones = data?.zones || []
   const telemetry = data?.telemetry || []
@@ -108,7 +118,8 @@ export default function OverviewPage({
   }
 
   return (
-    <div className="space-y-6">
+    <Localize language={language}>
+      <div className="space-y-6">
       {/* Command Center Quick Actions Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-2">
@@ -116,41 +127,47 @@ export default function OverviewPage({
             onClick={() => onNavigate('network')}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1E3B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
-            <MapIcon className="h-3.5 w-3.5 text-cyan-300" /> 3D Network Map
+            <MapIcon className="h-3.5 w-3.5 text-cyan-300" /> {copy.map}
           </button>
           <button
             onClick={() => onNavigate('pipeline')}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <Layers className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> Pipeline Structure
+            <Layers className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> {copy.pipeline}
           </button>
           <button
             onClick={() => onNavigate('forecast')}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <BrainCircuit className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> AI Forecast
+            <BrainCircuit className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> {copy.forecast}
           </button>
           <button
             onClick={() => onNavigate('allocation')}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <GitBranch className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> Smart Allocation
+            <GitBranch className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> {copy.allocation}
           </button>
           <button
             onClick={() => onNavigate('reservoirs')}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <Database className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> Reservoirs
+            <Database className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> {copy.reservoirs}
           </button>
           <button
             onClick={() => onNavigate('reports')}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <FileSpreadsheet className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> 13 CSV Datasets
+            <FileSpreadsheet className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> {copy.datasets}
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">
+            {copy.language}
+            <select aria-label={copy.language} value={language} onChange={(event) => onChangeLanguage(event.target.value)} className="bg-transparent text-slate-900 outline-none dark:text-white">
+              <option value="en">English</option><option value="mr">मराठी</option><option value="hi">हिन्दी</option>
+            </select>
+          </label>
           <button
             onClick={() => onChangeScenario(scenario === 'leakage' ? 'normal' : 'leakage')}
             className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
@@ -159,13 +176,13 @@ export default function OverviewPage({
                 : 'bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950/50 dark:text-red-300'
             }`}
           >
-            {scenario === 'leakage' ? 'Restore Normal' : 'Test Leakage Alert'}
+            {scenario === 'leakage' ? copy.restore : copy.leakage}
           </button>
           <button
             onClick={handleQuickExport}
             className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
-            <Download className="h-3.5 w-3.5" /> Export Snapshot
+            <Download className="h-3.5 w-3.5" /> {copy.export}
           </button>
         </div>
       </div>
@@ -179,16 +196,16 @@ export default function OverviewPage({
       {/* KPI Row */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          title="Total Network Inflow"
+          title={copy.inflow}
           value={formatNumber(totalInlet, 1)}
           unit="L/min"
-          subtitle={`Outlet: ${formatNumber(totalOutlet, 1)} L/m · Loss ${unaccountedPct.toFixed(1)}%`}
+          subtitle={`Outlet: ${formatNumber(totalOutlet, 1)} L/m Â· Loss ${unaccountedPct.toFixed(1)}%`}
           trend={formatScenarioLabel(scenario)}
           icon={Droplets}
           accent="blue"
         />
         <KpiCard
-          title="Avg Distribution Pressure"
+          title={copy.pressure}
           value={avgPressure.toFixed(2)}
           unit="bar"
           subtitle={`Stored: ${formatLiters(totalStoredLiters)} (${avgTank.toFixed(1)}%)`}
@@ -197,7 +214,7 @@ export default function OverviewPage({
           accent={avgPressure < 1.8 ? 'amber' : 'cyan'}
         />
         <KpiCard
-          title="Next-Day AI Forecast"
+          title={copy.nextDay}
           value={formatLiters(totalForecastDemand)}
           subtitle={
             totalShortage > 0
@@ -209,7 +226,7 @@ export default function OverviewPage({
           accent={totalShortage > 0 ? 'amber' : 'emerald'}
         />
         <KpiCard
-          title="Active Anomalies & Alerts"
+          title={copy.alerts}
           value={alerts.length}
           unit={alerts.length === 1 ? 'alert' : 'alerts'}
           subtitle={
@@ -230,11 +247,11 @@ export default function OverviewPage({
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {chartMode === 'live'
-                  ? 'Live Streaming Network Flow (Demo)'
-                  : '24-Hour Diurnal Flow Profile (Demo)'}
+                  ? copy.liveChart
+                  : copy.flowChart}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Aggregate inlet vs. accounted outlet flow across 5 illustrative zones
+                {copy.aggregate}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -247,7 +264,7 @@ export default function OverviewPage({
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
-                  24h Profile
+                  {copy.profile}
                 </button>
                 <button
                   onClick={() => setChartMode('live')}
@@ -257,14 +274,14 @@ export default function OverviewPage({
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
-                  Live Stream
+                  {copy.live}
                 </button>
               </div>
               <button
                 onClick={() => onNavigate('monitoring')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
               >
-                Details <ArrowUpRight className="h-3.5 w-3.5" />
+                {copy.details} <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -318,17 +335,17 @@ export default function OverviewPage({
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Active System Alerts
+                {copy.activeAlerts}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Real-time anomaly &amp; tank checks
+                {copy.checks}
               </p>
             </div>
             <button
               onClick={() => onNavigate('alerts')}
               className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-400"
             >
-              Manage <ArrowUpRight className="h-3.5 w-3.5" />
+              {copy.manage} <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -337,16 +354,16 @@ export default function OverviewPage({
               <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-emerald-200 bg-emerald-50/50 p-6 text-center dark:border-emerald-900/50 dark:bg-emerald-950/20">
                 <Activity className="h-8 w-8 text-emerald-500" />
                 <p className="mt-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                  No Active Alerts
+                  {copy.noAlerts}
                 </p>
                 <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
-                  All 5 illustrative zones are operating within expected thresholds.
+                  {copy.expected}
                 </p>
                 <button
                   onClick={() => onChangeScenario('leakage')}
                   className="mt-3 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
                 >
-                  Simulate Leakage Scenario
+                  {copy.simulate}
                 </button>
               </div>
             ) : (
@@ -357,7 +374,7 @@ export default function OverviewPage({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
-                      {a.zone_id} · {a.zone_name}
+                      {a.zone_id} Â· {a.zone_name}
                     </span>
                     <StatusBadge variant={a.severity}>{a.severity.toUpperCase()}</StatusBadge>
                   </div>
@@ -375,17 +392,17 @@ export default function OverviewPage({
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Zone Flow Comparison
+                {copy.comparison}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Inlet vs. Outlet L/min across illustrative zones
+                {copy.zoneFlow}
               </p>
             </div>
             <button
               onClick={() => onNavigate('pipeline')}
               className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
             >
-              Hydraulics →
+              {copy.hydraulics}
             </button>
           </div>
           <div className="h-64 w-full">
@@ -408,29 +425,29 @@ export default function OverviewPage({
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Illustrative Zone Telemetry Summary
+                {copy.telemetry}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Simulated sensor readings — not official Butibori ward measurements
+                {copy.simulated}
               </p>
             </div>
             <button
               onClick={() => onNavigate('network')}
               className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
             >
-              View 3D Map →
+              {copy.viewMap}
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                  <th className="pb-2.5 font-semibold">Zone</th>
-                  <th className="pb-2.5 font-semibold">Inlet</th>
+                  <th className="pb-2.5 font-semibold">{copy.zone}</th>
+                  <th className="pb-2.5 font-semibold">{copy.inlet}</th>
                   <th className="pb-2.5 font-semibold">Pressure</th>
-                  <th className="pb-2.5 font-semibold">Tank</th>
-                  <th className="pb-2.5 font-semibold">Status</th>
-                  <th className="pb-2.5 text-right font-semibold">Actions</th>
+                  <th className="pb-2.5 font-semibold">{copy.tank}</th>
+                  <th className="pb-2.5 font-semibold">{copy.status}</th>
+                  <th className="pb-2.5 text-right font-semibold">{copy.actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -455,7 +472,7 @@ export default function OverviewPage({
                       </td>
                       <td className="py-3">
                         <StatusBadge variant={hasAlert ? 'high' : 'low'}>
-                          {hasAlert ? 'Attention' : 'Normal'}
+                          {hasAlert ? copy.attention : copy.normal}
                         </StatusBadge>
                       </td>
                       <td className="py-3 text-right">
@@ -464,7 +481,7 @@ export default function OverviewPage({
                             onClick={() => onNavigate('monitoring')}
                             className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-blue-600 hover:text-white dark:bg-slate-800 dark:text-slate-300"
                           >
-                            Monitor
+                            {copy.monitor}
                           </button>
                           <button
                             onClick={() => onNavigate('reservoirs')}
@@ -483,5 +500,6 @@ export default function OverviewPage({
         </div>
       </div>
     </div>
+    </Localize>
   )
 }

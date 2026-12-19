@@ -12,6 +12,7 @@ import {
   Settings,
   X,
 } from 'lucide-react'
+import { localize } from '../utils/localize'
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -32,6 +33,7 @@ export default function Sidebar({
   alertCount = 0,
   mobileOpen,
   onCloseMobile,
+  language = 'en',
 }) {
   const handleSelect = (id) => {
     onSelectPage(id)
@@ -69,7 +71,7 @@ export default function Sidebar({
           <button
             onClick={onCloseMobile}
             className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 lg:hidden"
-            aria-label="Close navigation"
+            aria-label={localize('Close navigation', language)}
           >
             <X className="h-5 w-5" />
           </button>
@@ -78,7 +80,7 @@ export default function Sidebar({
         {/* Navigation links */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-blue-300/60">
-            Command Center
+            {localize('Command Center', language)}
           </p>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
@@ -95,7 +97,7 @@ export default function Sidebar({
               >
                 <span className="flex items-center gap-3">
                   <Icon className={`h-4.5 w-4.5 ${active ? 'text-white' : 'text-blue-300/80'}`} />
-                  {item.label}
+                  {localize(item.label, language)}
                 </span>
                 {item.showAlerts && alertCount > 0 && (
                   <span className="rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">
@@ -110,9 +112,9 @@ export default function Sidebar({
         {/* Prototype disclaimer footer */}
         <div className="border-t border-white/10 p-4">
           <div className="rounded-xl bg-white/5 p-3 text-[11px] leading-relaxed text-blue-100/75">
-            <p className="font-semibold text-blue-300">PROTOTYPE · DEMO DATA</p>
+            <p className="font-semibold text-blue-300">{localize('PROTOTYPE · DEMO DATA', language)}</p>
             <p className="mt-1">
-              5 illustrative zones. Not official Butibori ward boundaries or pipeline GIS.
+              {localize('5 illustrative zones. Not official Butibori ward boundaries or pipeline GIS.', language)}
             </p>
           </div>
         </div>

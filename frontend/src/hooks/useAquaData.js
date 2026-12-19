@@ -27,7 +27,14 @@ export function useAquaData() {
   })
   const [supplyOverrideLiters, setSupplyOverrideLiters] = useState(null)
   const [priorityWeighted, setPriorityWeighted] = useState(false)
-  const [acknowledgedAlertIds, setAcknowledgedAlertIds] = useState([])
+  const [acknowledgedAlertIds, setAcknowledgedAlertIds] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('aquasmart.acknowledged-alerts') || '[]')
+      return Array.isArray(saved) ? saved : []
+    } catch {
+      return []
+    }
+  })
 
   const refresh = useCallback(async () => {
     try {
@@ -88,6 +95,7 @@ export function useAquaData() {
     setScenario(nextScenario)
     setSupplyOverrideLiters(null)
     setHistory24h(generate24HourHistory(nextScenario))
+    localStorage.removeItem('aquasmart.acknowledged-alerts')
     setAcknowledgedAlertIds([])
     try {
       await setSimulationScenario(nextScenario, { mode, baseUrl })
@@ -103,10 +111,17 @@ export function useAquaData() {
   }
 
   const acknowledgeAlert = (alertId) => {
-    setAcknowledgedAlertIds((prev) => (prev.includes(alertId) ? prev : [...prev, alertId]))
+    setAcknowledgedAlertIds((prev) => {
+      const next = prev.includes(alertId) ? prev : [...prev, alertId]
+      localStorage.setItem('aquasmart.acknowledged-alerts', JSON.stringify(next))
+      return next
+    })
   }
 
-  const clearAcknowledgements = () => setAcknowledgedAlertIds([])
+  const clearAcknowledgements = () => {
+    localStorage.removeItem('aquasmart.acknowledged-alerts')
+    setAcknowledgedAlertIds([])
+  }
 
   return {
     mode,

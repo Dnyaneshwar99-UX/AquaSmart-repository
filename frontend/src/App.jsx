@@ -12,6 +12,7 @@ import PipelineStructurePage from './pages/PipelineStructurePage'
 import ReportsPage from './pages/ReportsPage'
 import ReservoirPage from './pages/ReservoirPage'
 import SettingsPage from './pages/SettingsPage'
+import Localize from './utils/localize'
 
 const PAGE_META = {
   overview: {
@@ -56,10 +57,17 @@ const PAGE_META = {
   },
 }
 
+const SUPPORTED_LANGUAGES = ['en', 'hi', 'mr']
+const LANGUAGE_STORAGE_KEY = 'aquasmart-language'
+
 export default function App() {
   const [activePage, setActivePage] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [theme, setTheme] = useState('light')
+  const [language, setLanguage] = useState(() => {
+    const savedLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
+    return SUPPORTED_LANGUAGES.includes(savedLanguage) ? savedLanguage : 'en'
+  })
 
   const {
     mode,
@@ -100,16 +108,23 @@ export default function App() {
     }
   }, [theme])
 
+  useEffect(() => {
+    document.documentElement.lang = language
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+  }, [language])
+
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
   const meta = PAGE_META[activePage] || PAGE_META.overview
   const alertCount = data?.alerts?.length || 0
 
   return (
+    <Localize language={language}>
     <div className="flex min-h-screen bg-[#f4f7fb] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Sidebar
         activePage={activePage}
         onSelectPage={setActivePage}
         alertCount={alertCount}
+        language={language}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
@@ -127,6 +142,9 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onOpenMobile={() => setMobileOpen(true)}
+          language={language}
+          onChangeLanguage={setLanguage}
+          showLanguage={activePage !== 'overview'}
         />
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
@@ -156,16 +174,18 @@ export default function App() {
                   scenario={scenario}
                   onChangeScenario={changeScenario}
                   onNavigate={setActivePage}
+                  language={language}
+                  onChangeLanguage={setLanguage}
                 />
               )}
               {activePage === 'network' && (
-                <NetworkMapPage data={data} onRefresh={refresh} />
+                <NetworkMapPage data={data} onRefresh={refresh} language={language} />
               )}
               {activePage === 'pipeline' && (
-                <PipelineStructurePage data={data} scenario={scenario} />
+                <PipelineStructurePage data={data} scenario={scenario} language={language} />
               )}
               {activePage === 'monitoring' && (
-                <MonitoringPage data={data} liveBuffer={liveBuffer} history24h={history24h} />
+                <MonitoringPage data={data} liveBuffer={liveBuffer} history24h={history24h} language={language} />
               )}
               {activePage === 'forecast' && (
                 <ForecastPage
@@ -173,6 +193,7 @@ export default function App() {
                   scenario={scenario}
                   weatherParams={weatherParams}
                   onChangeWeatherParams={setWeatherParams}
+                  language={language}
                 />
               )}
               {activePage === 'alerts' && (
@@ -182,6 +203,7 @@ export default function App() {
                   onAcknowledge={acknowledgeAlert}
                   onClearAcknowledgements={clearAcknowledgements}
                   onChangeScenario={changeScenario}
+                  language={language}
                 />
               )}
               {activePage === 'allocation' && (
@@ -191,12 +213,13 @@ export default function App() {
                   onChangeSupplyOverride={setSupplyOverrideLiters}
                   priorityWeighted={priorityWeighted}
                   onChangePriorityWeighted={setPriorityWeighted}
+                  language={language}
                 />
               )}
               {activePage === 'reservoirs' && (
-                <ReservoirPage data={data} thresholds={thresholds} />
+                <ReservoirPage data={data} thresholds={thresholds} language={language} />
               )}
-              {activePage === 'reports' && <ReportsPage data={data} scenario={scenario} />}
+              {activePage === 'reports' && <ReportsPage data={data} scenario={scenario} language={language} />}
               {activePage === 'settings' && (
                 <SettingsPage
                   theme={theme}
@@ -210,6 +233,7 @@ export default function App() {
                   thresholds={thresholds}
                   onChangeThresholds={setThresholds}
                   onTestBackend={testBackend}
+                  language={language}
                 />
               )}
             </>
@@ -222,5 +246,6 @@ export default function App() {
         </footer>
       </div>
     </div>
+    </Localize>
   )
 }

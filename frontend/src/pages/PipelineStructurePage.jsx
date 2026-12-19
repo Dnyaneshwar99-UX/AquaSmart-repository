@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import {
   Activity,
   AlertTriangle,
@@ -23,7 +23,9 @@ import KpiCard from '../components/KpiCard'
 import StatusBadge from '../components/StatusBadge'
 import { computePipelineDiagnostics } from '../services/mockData'
 
-export default function PipelineStructurePage({ data, scenario }) {
+import Localize from '../utils/localize'
+
+export default function PipelineStructurePage({ data, scenario, language = 'en' }) {
   const telemetry = data?.telemetry || []
   const pipelines = useMemo(
     () => computePipelineDiagnostics(telemetry, scenario),
@@ -69,7 +71,8 @@ export default function PipelineStructurePage({ data, scenario }) {
   }))
 
   return (
-    <div className="space-y-6">
+    <Localize language={language}>
+      <div className="space-y-6">
       {/* Prototype disclaimer */}
       <div className="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
@@ -88,7 +91,7 @@ export default function PipelineStructurePage({ data, scenario }) {
           value={totalLengthKm.toFixed(1)}
           unit="km"
           subtitle="5 primary demo segments"
-          trend="DI · HDPE · MS"
+          trend="DI Â· HDPE Â· MS"
           icon={Ruler}
           accent="blue"
         />
@@ -132,11 +135,11 @@ export default function PipelineStructurePage({ data, scenario }) {
                     {selectedPipe.pipe_id}
                   </span>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    {selectedPipe.name} — Hydraulic Grade & Elevation Profile
+                    {selectedPipe.name} â€” Hydraulic Grade & Elevation Profile
                   </h3>
                 </div>
                 <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  {selectedPipe.route} · {selectedPipe.length_km} km · {selectedPipe.material_full}
+                  {selectedPipe.route} Â· {selectedPipe.length_km} km Â· {selectedPipe.material_full}
                 </p>
               </div>
               <StatusBadge
@@ -238,7 +241,7 @@ export default function PipelineStructurePage({ data, scenario }) {
                       textAnchor="middle"
                       className="fill-red-600 text-[10px] font-bold"
                     >
-                      ⚠ Suspected Loss ({selectedPipe.flow_loss_pct}%)
+                      âš  Suspected Loss ({selectedPipe.flow_loss_pct}%)
                     </text>
                   </g>
                 )}
@@ -248,7 +251,7 @@ export default function PipelineStructurePage({ data, scenario }) {
                   HGL Start ({selectedPipe.elevation_start_m}m elev)
                 </text>
                 <text x="620" y={52 + hglDrop} textAnchor="end" className="fill-sky-600 text-[11px] font-bold">
-                  HGL End · {selectedPipe.pressure_bar} bar ({selectedPipe.elevation_end_m}m elev)
+                  HGL End Â· {selectedPipe.pressure_bar} bar ({selectedPipe.elevation_end_m}m elev)
                 </text>
                 <text x="60" y="203" className="fill-slate-500 text-[10px] font-semibold">
                   WTP Intake
@@ -314,7 +317,7 @@ export default function PipelineStructurePage({ data, scenario }) {
                   fillOpacity={currentValve === 'ISOLATED' ? 0.5 : 0.85}
                 />
                 <text x="90" y="67" textAnchor="middle" className="fill-white text-[12px] font-bold">
-                  Ø {selectedPipe.diameter_mm} mm
+                  Ã˜ {selectedPipe.diameter_mm} mm
                 </text>
                 <text x="90" y="83" textAnchor="middle" className="fill-blue-100 text-[10px]">
                   {selectedPipe.velocity_ms} m/s
@@ -332,7 +335,7 @@ export default function PipelineStructurePage({ data, scenario }) {
               <div className="flex justify-between border-b border-slate-100 pb-1.5 dark:border-slate-800">
                 <span className="text-slate-500 dark:text-slate-400">Wall Thickness / Joint</span>
                 <span className="font-semibold text-slate-900 dark:text-white">
-                  {selectedPipe.wall_thickness_mm} mm · {selectedPipe.joints}
+                  {selectedPipe.wall_thickness_mm} mm Â· {selectedPipe.joints}
                 </span>
               </div>
               <div className="flex justify-between border-b border-slate-100 pb-1.5 dark:border-slate-800">
@@ -448,7 +451,7 @@ export default function PipelineStructurePage({ data, scenario }) {
                     </td>
                     <td className="py-3 text-slate-600 dark:text-slate-300">{p.material}</td>
                     <td className="py-3 text-slate-600 dark:text-slate-300">
-                      {p.diameter_mm}mm · {p.length_km}km
+                      {p.diameter_mm}mm Â· {p.length_km}km
                     </td>
                     <td className="py-3 text-slate-600 dark:text-slate-300">{p.velocity_ms} m/s</td>
                     <td className="py-3 font-semibold">{p.health_score}%</td>
@@ -473,5 +476,6 @@ export default function PipelineStructurePage({ data, scenario }) {
         </div>
       </div>
     </div>
+    </Localize>
   )
 }

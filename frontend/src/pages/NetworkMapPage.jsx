@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   Activity,
   AlertCircle,
@@ -25,7 +25,9 @@ const FLOW_CYCLE_STEPS = [
   { label: 'Household AMR', icon: Home },
 ]
 
-export default function NetworkMapPage({ data, onRefresh }) {
+import Localize from '../utils/localize'
+
+export default function NetworkMapPage({ data, onRefresh, language = 'en' }) {
   const zones = data?.zones || []
   const telemetry = data?.telemetry || []
   const alerts = data?.alerts || []
@@ -39,13 +41,14 @@ export default function NetworkMapPage({ data, onRefresh }) {
   const selectedAlerts = alerts.filter((a) => a.zone_id === selectedZoneId)
 
   return (
-    <div className="space-y-6">
+    <Localize language={language}>
+      <div className="space-y-6">
       {/* Disclaimer banner */}
       <div className="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
         <div>
           <span className="font-bold">Interactive 3D Water Network Map (DEMO DATA):</span> Drag to
-          rotate 360°, scroll to zoom, and click any 3D elevated tank to inspect live telemetry.
+          rotate 360Â°, scroll to zoom, and click any 3D elevated tank to inspect live telemetry.
           Tank positions and 3D pipelines overlaid on the Butibori map are illustrative simulation
           visuals, not official pipeline locations or municipal GIS records.
         </div>
@@ -97,17 +100,17 @@ export default function NetworkMapPage({ data, onRefresh }) {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#0a1a31] px-4 py-3">
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="text-xs font-bold tracking-wider text-white sm:text-sm">
-                BUTIBORI NAGAR PARISHAD — 3D WEBGL WATER NETWORK MAP
+                BUTIBORI NAGAR PARISHAD â€” 3D WEBGL WATER NETWORK MAP
               </h3>
               <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
-                  ● NORMAL
+                  â— NORMAL
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-amber-300">
-                  ● WARNING
+                  â— WARNING
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-red-300">
-                  ● CRITICAL
+                  â— CRITICAL
                 </span>
               </div>
             </div>
@@ -152,7 +155,7 @@ export default function NetworkMapPage({ data, onRefresh }) {
                         {step.label}
                       </span>
                       {idx < FLOW_CYCLE_STEPS.length - 1 && (
-                        <span className="text-slate-500">›</span>
+                        <span className="text-slate-500">â€º</span>
                       )}
                     </div>
                   )
@@ -175,7 +178,7 @@ export default function NetworkMapPage({ data, onRefresh }) {
                     {selectedZone.name}
                   </h3>
                   <p className="text-xs capitalize text-slate-500 dark:text-slate-400">
-                    {selectedZone.type} · Priority {selectedZone.priority}
+                    {selectedZone.type} Â· Priority {selectedZone.priority}
                   </p>
                 </div>
                 <StatusBadge variant={selectedAlerts.length ? 'high' : 'low'}>
@@ -204,25 +207,25 @@ export default function NetworkMapPage({ data, onRefresh }) {
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
                   <p className="text-xs text-slate-500 dark:text-slate-400">Inlet Flow</p>
                   <p className="mt-1 font-bold text-slate-900 dark:text-white">
-                    {selectedTelemetry?.inlet_flow_lpm ?? '—'} L/min
+                    {selectedTelemetry?.inlet_flow_lpm ?? 'â€”'} L/min
                   </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
                   <p className="text-xs text-slate-500 dark:text-slate-400">Outlet Flow</p>
                   <p className="mt-1 font-bold text-slate-900 dark:text-white">
-                    {selectedTelemetry?.outlet_flow_lpm ?? '—'} L/min
+                    {selectedTelemetry?.outlet_flow_lpm ?? 'â€”'} L/min
                   </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
                   <p className="text-xs text-slate-500 dark:text-slate-400">Line Pressure</p>
                   <p className="mt-1 font-bold text-slate-900 dark:text-white">
-                    {selectedTelemetry?.pressure_bar ?? '—'} bar
+                    {selectedTelemetry?.pressure_bar ?? 'â€”'} bar
                   </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
                   <p className="text-xs text-slate-500 dark:text-slate-400">3D Tank Level</p>
                   <p className="mt-1 font-bold text-slate-900 dark:text-white">
-                    {selectedTelemetry?.tank_level_pct ?? '—'}%
+                    {selectedTelemetry?.tank_level_pct ?? 'â€”'}%
                   </p>
                 </div>
               </div>
@@ -273,5 +276,6 @@ export default function NetworkMapPage({ data, onRefresh }) {
         </div>
       </div>
     </div>
+    </Localize>
   )
 }

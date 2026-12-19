@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   CartesianGrid,
   Legend,
@@ -12,7 +12,9 @@ import {
 import StatusBadge from '../components/StatusBadge'
 import { formatTime } from '../utils/formatters'
 
-export default function MonitoringPage({ data, liveBuffer, history24h }) {
+import Localize from '../utils/localize'
+
+export default function MonitoringPage({ data, liveBuffer, history24h, language = 'en' }) {
   const [selectedZone, setSelectedZone] = useState('ALL')
   const [viewWindow, setViewWindow] = useState('live') // 'live' | '24h'
 
@@ -25,7 +27,8 @@ export default function MonitoringPage({ data, liveBuffer, history24h }) {
   const chartData = viewWindow === 'live' && liveBuffer.length > 1 ? liveBuffer : history24h
 
   return (
-    <div className="space-y-6">
+    <Localize language={language}>
+      <div className="space-y-6">
       {/* Filter Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-2">
@@ -78,7 +81,7 @@ export default function MonitoringPage({ data, liveBuffer, history24h }) {
             Inlet vs. Accounted Outlet Flow
           </h3>
           <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-            Total network flow (L/min) — divergence indicates potential leakage or surge
+            Total network flow (L/min) â€” divergence indicates potential leakage or surge
           </p>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -114,7 +117,7 @@ export default function MonitoringPage({ data, liveBuffer, history24h }) {
             Average Network Pressure (bar)
           </h3>
           <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-            Target operating range: 1.80 – 2.80 bar (illustrative)
+            Target operating range: 1.80 â€“ 2.80 bar (illustrative)
           </p>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -195,5 +198,6 @@ export default function MonitoringPage({ data, liveBuffer, history24h }) {
         </div>
       </div>
     </div>
+    </Localize>
   )
 }

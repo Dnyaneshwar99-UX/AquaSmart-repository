@@ -1,5 +1,7 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { CheckCircle2, Moon, Server, Sun, XCircle } from 'lucide-react'
+
+import Localize from '../utils/localize'
 
 export default function SettingsPage({
   theme,
@@ -13,6 +15,7 @@ export default function SettingsPage({
   thresholds,
   onChangeThresholds,
   onTestBackend,
+  language = 'en',
 }) {
   const [healthStatus, setHealthStatus] = useState(null)
 
@@ -23,7 +26,8 @@ export default function SettingsPage({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <Localize language={language}>
+      <div className="grid gap-6 lg:grid-cols-2">
       {/* Appearance & Theme */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -177,7 +181,7 @@ export default function SettingsPage({
           <div className="rounded-xl bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             <p className="font-bold">Butibori Nagar Parishad Prototype Notice</p>
             <p className="mt-1">
-              All included zones (Z1–Z5), population figures, telemetry readings, and forecasts are
+              All included zones (Z1â€“Z5), population figures, telemetry readings, and forecasts are
               illustrative DEMO DATA. Do not use for operational municipal decisions without
               calibrated sensors and verified municipal records.
             </p>
@@ -185,5 +189,6 @@ export default function SettingsPage({
         </div>
       </div>
     </div>
+    </Localize>
   )
 }

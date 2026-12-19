@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Database, Download, FileSpreadsheet, Info, Search } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge'
 import { exportToCsv, parseCsvPreview } from '../utils/csvExport'
@@ -11,22 +11,24 @@ const LIVE_DATASETS = [
 ]
 
 const ARCHIVE_CSV_DATASETS = [
-  { id: '01_zones.csv', label: '01 · Zones Master Data', grain: '6 zones', desc: 'Population, ESR capacity, priority weight, baseline loss' },
-  { id: '02_wards.csv', label: '02 · Wards Mapping', grain: '17 wards', desc: 'Ward-to-zone mapping & household counts' },
-  { id: '03_assets.csv', label: '03 · Infrastructure Assets', grain: '~40 assets', desc: 'Sources, ESRs, bulk meters, pumps, valves' },
-  { id: '04_daily_weather_calendar.csv', label: '04 · Daily Weather & Calendar', grain: '718 days', desc: 'Temperature, rainfall, festival & weekday demand drivers' },
-  { id: '05_hourly_sensor_readings.csv', label: '05 · Hourly Sensor Readings', grain: '103k rows', desc: 'Inflow, consumption, ESR level, pressure, chlorine, pump' },
-  { id: '06_daily_zone_balance.csv', label: '06 · Daily Zone Water Balance', grain: '4,302 rows', desc: 'Supplied, delivered, losses, unserved demand, NRW %' },
-  { id: '07_leakage_events.csv', label: '07 · Leakage & Burst Events', grain: '~80 events', desc: 'Leakage incidents with estimated water loss' },
-  { id: '08_consumer_connections.csv', label: '08 · Consumer Connections', grain: '4,800 rows', desc: 'Consumer category, metered flag, ward' },
-  { id: '09_monthly_billing.csv', label: '09 · Monthly Billing Ledger', grain: '~100k rows', desc: 'Metered kL, billing amount (INR), payment status' },
-  { id: '10_complaints.csv', label: '10 · Citizen Complaints Log', grain: '~13.7k rows', desc: 'Complaint type, channel, resolution hours' },
-  { id: '11_pump_log.csv', label: '11 · Pump Operations Log', grain: '2,872 rows', desc: 'Pump run hours, energy usage, breakdown flag' },
-  { id: '12_water_quality_samples.csv', label: '12 · Water Quality Samples', grain: '~2.1k rows', desc: 'pH, turbidity, residual chlorine, coliform, TDS' },
-  { id: '13_tanker_deployments.csv', label: '13 · Tanker Deployments', grain: '~900 rows', desc: 'Emergency tanker trips on shortage days' },
+  { id: '01_zones.csv', label: '01 Â· Zones Master Data', grain: '6 zones', desc: 'Population, ESR capacity, priority weight, baseline loss' },
+  { id: '02_wards.csv', label: '02 Â· Wards Mapping', grain: '17 wards', desc: 'Ward-to-zone mapping & household counts' },
+  { id: '03_assets.csv', label: '03 Â· Infrastructure Assets', grain: '~40 assets', desc: 'Sources, ESRs, bulk meters, pumps, valves' },
+  { id: '04_daily_weather_calendar.csv', label: '04 Â· Daily Weather & Calendar', grain: '718 days', desc: 'Temperature, rainfall, festival & weekday demand drivers' },
+  { id: '05_hourly_sensor_readings.csv', label: '05 Â· Hourly Sensor Readings', grain: '103k rows', desc: 'Inflow, consumption, ESR level, pressure, chlorine, pump' },
+  { id: '06_daily_zone_balance.csv', label: '06 Â· Daily Zone Water Balance', grain: '4,302 rows', desc: 'Supplied, delivered, losses, unserved demand, NRW %' },
+  { id: '07_leakage_events.csv', label: '07 Â· Leakage & Burst Events', grain: '~80 events', desc: 'Leakage incidents with estimated water loss' },
+  { id: '08_consumer_connections.csv', label: '08 Â· Consumer Connections', grain: '4,800 rows', desc: 'Consumer category, metered flag, ward' },
+  { id: '09_monthly_billing.csv', label: '09 Â· Monthly Billing Ledger', grain: '~100k rows', desc: 'Metered kL, billing amount (INR), payment status' },
+  { id: '10_complaints.csv', label: '10 Â· Citizen Complaints Log', grain: '~13.7k rows', desc: 'Complaint type, channel, resolution hours' },
+  { id: '11_pump_log.csv', label: '11 Â· Pump Operations Log', grain: '2,872 rows', desc: 'Pump run hours, energy usage, breakdown flag' },
+  { id: '12_water_quality_samples.csv', label: '12 Â· Water Quality Samples', grain: '~2.1k rows', desc: 'pH, turbidity, residual chlorine, coliform, TDS' },
+  { id: '13_tanker_deployments.csv', label: '13 Â· Tanker Deployments', grain: '~900 rows', desc: 'Emergency tanker trips on shortage days' },
 ]
 
-export default function ReportsPage({ data, scenario }) {
+import Localize, { localize } from '../utils/localize'
+
+export default function ReportsPage({ data, scenario, language = 'en' }) {
   const [sourceTab, setSourceTab] = useState('archive') // 'archive' | 'live'
   const [liveDataset, setLiveDataset] = useState('telemetry')
   const [archiveFile, setArchiveFile] = useState('01_zones.csv')
@@ -150,14 +152,15 @@ export default function ReportsPage({ data, scenario }) {
   }
 
   return (
-    <div className="space-y-6">
+    <Localize language={language}>
+      <div className="space-y-6">
       {/* Dataset Origin Notice */}
       <div className="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
         <div>
           <span className="font-bold">Butibori Synthetic Water Dataset (DEMO DATA):</span> The 13
           CSV datasets (2025-01-01 to 2026-12-18) are computer-generated synthetic records for
-          dashboard prototyping, forecasting, and optimization — not official SCADA, billing, or
+          dashboard prototyping, forecasting, and optimization â€” not official SCADA, billing, or
           census data of Butibori Nagar Parishad.
         </div>
       </div>
@@ -243,10 +246,10 @@ export default function ReportsPage({ data, scenario }) {
                 onChange={(e) => setZoneFilter(e.target.value)}
                 className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
-                <option value="ALL">All Zones (Z1–Z5)</option>
+                <option value="ALL">All Zones (Z1â€“Z5)</option>
                 {(data?.zones || []).map((z) => (
                   <option key={z.zone_id} value={z.zone_id}>
-                    {z.zone_id} · {z.name}
+                    {z.zone_id} Â· {z.name}
                   </option>
                 ))}
               </select>
@@ -319,7 +322,7 @@ export default function ReportsPage({ data, scenario }) {
                 <tr className="border-b border-slate-200 uppercase text-slate-500 dark:border-slate-800 dark:text-slate-400">
                   {columns.map((col) => (
                     <th key={col} className="whitespace-nowrap pb-2.5 pr-4 font-semibold">
-                      {col.replace(/_/g, ' ')}
+                      {localize(col.replace(/_/g, ' '), language)}
                     </th>
                   ))}
                 </tr>
@@ -343,5 +346,6 @@ export default function ReportsPage({ data, scenario }) {
         )}
       </div>
     </div>
+    </Localize>
   )
 }

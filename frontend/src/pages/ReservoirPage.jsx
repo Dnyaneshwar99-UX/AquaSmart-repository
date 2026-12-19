@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import {
   Activity,
   AlertTriangle,
@@ -31,7 +31,9 @@ const ZONE_COLORS = {
   Z5: '#10b981',
 }
 
-export default function ReservoirPage({ data, thresholds }) {
+import Localize, { localize } from '../utils/localize'
+
+export default function ReservoirPage({ data, thresholds, language = 'en' }) {
   const zones = data?.zones || []
   const telemetry = data?.telemetry || []
 
@@ -63,7 +65,7 @@ export default function ReservoirPage({ data, thresholds }) {
   const trajectoryData = useMemo(() => {
     const hours = ['Now', '+4h', '+8h', '+12h', '+16h', '+20h', '+24h']
     return hours.map((label, stepIdx) => {
-      const point = { hour: label }
+      const point = { hour: localize(label, language) }
       zones.forEach((z) => {
         const t = telemetry.find((item) => item.zone_id === z.zone_id)
         const baseLevel = t?.tank_level_pct ?? 70
@@ -80,7 +82,7 @@ export default function ReservoirPage({ data, thresholds }) {
       })
       return point
     })
-  }, [zones, telemetry, valveOverrides])
+  }, [zones, telemetry, valveOverrides, language])
 
   const filteredZones = zones.filter((z) => {
     if (qualityFilter === 'LOW') {
@@ -91,7 +93,8 @@ export default function ReservoirPage({ data, thresholds }) {
   })
 
   return (
-    <div className="space-y-6">
+    <Localize language={language}>
+      <div className="space-y-6">
       {/* Reservoir KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
@@ -123,8 +126,8 @@ export default function ReservoirPage({ data, thresholds }) {
         <KpiCard
           title="Water Quality (Demo)"
           value="0.42"
-          unit="mg/L Cl₂"
-          subtitle="Avg residual chlorine · pH 7.3"
+          unit="mg/L Clâ‚‚"
+          subtitle="Avg residual chlorine Â· pH 7.3"
           trend="Potable"
           icon={FlaskConical}
           accent="cyan"
@@ -171,14 +174,14 @@ export default function ReservoirPage({ data, thresholds }) {
                 y={lowThreshold}
                 stroke="#ef4444"
                 strokeDasharray="4 4"
-                label={{ value: `Min ${lowThreshold}%`, fill: '#ef4444', fontSize: 11 }}
+                label={{ value: localize(`Min ${lowThreshold}%`, language), fill: '#ef4444', fontSize: 11 }}
               />
               {zones.map((z) => (
                 <Line
                   key={z.zone_id}
                   type="monotone"
                   dataKey={z.zone_id}
-                  name={`${z.zone_id} (${z.name})`}
+                  name={localize(`${z.zone_id} (${z.name})`, language)}
                   stroke={ZONE_COLORS[z.zone_id] || '#2563eb'}
                   strokeWidth={2.2}
                   dot={{ r: 3 }}
@@ -224,7 +227,7 @@ export default function ReservoirPage({ data, thresholds }) {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                      {z.zone_id} · {z.name}
+                      {z.zone_id} Â· {z.name}
                     </span>
                     <h3 className="mt-0.5 text-base font-bold text-slate-900 dark:text-white">
                       {z.reservoir_name || `${z.name} Tank`}
@@ -276,7 +279,7 @@ export default function ReservoirPage({ data, thresholds }) {
                     <div className="flex justify-between">
                       <span className="text-slate-500 dark:text-slate-400">In / Out</span>
                       <span className="font-semibold text-slate-700 dark:text-slate-300">
-                        {t ? `${t.inlet_flow_lpm} / ${t.outlet_flow_lpm} L/m` : '—'}
+                        {t ? `${t.inlet_flow_lpm} / ${t.outlet_flow_lpm} L/m` : 'â€”'}
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -284,13 +287,13 @@ export default function ReservoirPage({ data, thresholds }) {
                         <Clock className="h-3 w-3" /> Forecast ETA
                       </span>
                       <span className="font-semibold text-blue-600 dark:text-blue-400">
-                        {etaHours}
+                        {localize(etaHours, language)}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500 dark:text-slate-400">Quality (Demo)</span>
                       <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                        {chlorine} mg/L · pH {ph}
+                        {chlorine} mg/L Â· pH {ph}
                       </span>
                     </div>
                   </div>
@@ -353,5 +356,6 @@ export default function ReservoirPage({ data, thresholds }) {
         })}
       </div>
     </div>
+    </Localize>
   )
 }

@@ -1,4 +1,4 @@
-import { BrainCircuit, CloudRain, Thermometer } from 'lucide-react'
+﻿import { BrainCircuit, CloudRain, Thermometer } from 'lucide-react'
 import {
   Area,
   AreaChart,
@@ -14,9 +14,14 @@ import {
 import { generate7DayForecastSeries } from '../services/mockData'
 import { formatLiters, formatNumber } from '../utils/formatters'
 
-export default function ForecastPage({ data, scenario, weatherParams, onChangeWeatherParams }) {
+import Localize, { localize } from '../utils/localize'
+
+export default function ForecastPage({ data, scenario, weatherParams, onChangeWeatherParams, language = 'en' }) {
   const forecast = data?.forecast || []
-  const weekSeries = generate7DayForecastSeries(scenario, weatherParams)
+  const weekSeries = generate7DayForecastSeries(scenario, weatherParams).map((point) => ({
+    ...point,
+    day: localize(point.day, language),
+  }))
   const totalPredicted = forecast.reduce((s, f) => s + f.predicted_demand_liters, 0)
 
   const zoneChartData = forecast.map((f) => ({
@@ -27,7 +32,8 @@ export default function ForecastPage({ data, scenario, weatherParams, onChangeWe
   }))
 
   return (
-    <div className="space-y-6">
+    <Localize language={language}>
+      <div className="space-y-6">
       {/* ML Feature Simulator Controls */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -60,7 +66,7 @@ export default function ForecastPage({ data, scenario, weatherParams, onChangeWe
               <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                 <Thermometer className="h-4 w-4 text-amber-500" /> Temperature
               </span>
-              <span className="text-blue-600 dark:text-blue-400">{weatherParams.temperature_c}°C</span>
+              <span className="text-blue-600 dark:text-blue-400">{weatherParams.temperature_c}Â°C</span>
             </div>
             <input
               type="range"
@@ -107,8 +113,8 @@ export default function ForecastPage({ data, scenario, weatherParams, onChangeWe
               }
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
-              <option value={1}>Weekday (Mon–Fri)</option>
-              <option value={6}>Weekend (Sat–Sun)</option>
+              <option value={1}>Weekday (Monâ€“Fri)</option>
+              <option value={6}>Weekend (Satâ€“Sun)</option>
             </select>
           </div>
         </div>
@@ -182,5 +188,6 @@ export default function ForecastPage({ data, scenario, weatherParams, onChangeWe
         </div>
       </div>
     </div>
+    </Localize>
   )
 }

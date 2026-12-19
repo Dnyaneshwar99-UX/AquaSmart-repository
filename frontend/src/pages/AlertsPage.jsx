@@ -1,7 +1,9 @@
-import { useState } from 'react'
-import { AlertTriangle, CheckCircle2, ShieldCheck } from 'lucide-react'
+﻿import { useMemo, useState } from 'react'
+import { AlertTriangle, CheckCircle2, Search, ShieldCheck } from 'lucide-react'
 import StatusBadge from '../components/StatusBadge'
 import { formatTime } from '../utils/formatters'
+
+import Localize from '../utils/localize'
 
 export default function AlertsPage({
   data,
@@ -9,16 +11,47 @@ export default function AlertsPage({
   onAcknowledge,
   onClearAcknowledgements,
   onChangeScenario,
+  language = 'en',
 }) {
   const [severityFilter, setSeverityFilter] = useState('ALL')
+  const [statusFilter, setStatusFilter] = useState('open')
+  const [zoneFilter, setZoneFilter] = useState('ALL')
+  const [query, setQuery] = useState('')
   const alerts = data?.alerts || []
+  const telemetry = data?.telemetry || []
 
-  const filtered = alerts.filter((a) =>
-    severityFilter === 'ALL' ? true : a.severity === severityFilter
-  )
+  const counts = useMemo(() => ({
+    high: alerts.filter((a) => a.severity === 'high').length,
+    medium: alerts.filter((a) => a.severity === 'medium').length,
+    open: alerts.filter((a) => !acknowledgedIds.includes(a.id || `${a.zone_id}-${a.type}`)).length,
+  }), [alerts, acknowledgedIds])
+
+  const filtered = alerts.filter((a) => {
+    const alertKey = a.id || `${a.zone_id}-${a.type}`
+    const acknowledged = acknowledgedIds.includes(alertKey)
+    const matchesSeverity = severityFilter === 'ALL' || a.severity === severityFilter
+    const matchesStatus = statusFilter === 'all' || (statusFilter === 'open' ? !acknowledged : acknowledged)
+    const matchesZone = zoneFilter === 'ALL' || a.zone_id === zoneFilter
+    const searchable = `${a.zone_id} ${a.zone_name} ${a.type} ${a.message}`.toLowerCase()
+    return matchesSeverity && matchesStatus && matchesZone && searchable.includes(query.trim().toLowerCase())
+  })
 
   return (
-    <div className="space-y-6">
+    <Localize language={language}>
+      <div className="space-y-6">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          { label: 'Open alerts', value: counts.open, tone: 'text-red-600 dark:text-red-400', hint: 'Need operator review' },
+          { label: 'High severity', value: counts.high, tone: 'text-red-600 dark:text-red-400', hint: 'Potential leakage' },
+          { label: 'Medium severity', value: counts.medium, tone: 'text-amber-600 dark:text-amber-400', hint: 'Tank level warning' },
+        ].map((item) => (
+          <div key={item.label} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{item.label}</p>
+            <div className="mt-1 flex items-end justify-between"><span className={`text-2xl font-bold ${item.tone}`}>{item.value}</span><span className="text-xs text-slate-500">{item.hint}</span></div>
+          </div>
+        ))}
+      </div>
+
       {/* Filter & Summary Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-2">
@@ -35,9 +68,23 @@ export default function AlertsPage({
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
               }`}
             >
-              {sev === 'ALL' ? `All (${alerts.length})` : sev}
+              {sev === 'ALL' ? `All (${alerts.length})` : `${sev} (${counts[sev]})`}
             </button>
           ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search alerts" aria-label="Search alerts" className="w-40 rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-2 text-xs text-slate-700 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" />
+          </label>
+          <select value={zoneFilter} onChange={(event) => setZoneFilter(event.target.value)} aria-label="Filter alerts by zone" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <option value="ALL">All zones</option>
+            {telemetry.map((zone) => <option key={zone.zone_id} value={zone.zone_id}>{zone.zone_id}</option>)}
+          </select>
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter alert status" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <option value="open">Open ({counts.open})</option><option value="acknowledged">Acknowledged</option><option value="all">All status</option>
+          </select>
         </div>
 
         <div className="flex items-center gap-2">
@@ -64,15 +111,15 @@ export default function AlertsPage({
           <div className="rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/50 p-10 text-center dark:border-emerald-900/50 dark:bg-emerald-950/20">
             <ShieldCheck className="mx-auto h-10 w-10 text-emerald-500" />
             <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-white">
-              No Active Leakage or Tank Alerts
+              {alerts.length === 0 ? 'No Active Leakage or Tank Alerts' : 'No alerts match these filters'}
             </h3>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              All monitored zones are currently within heuristic flow, pressure, and tank thresholds.
+              {alerts.length === 0 ? 'All monitored zones are currently within heuristic flow, pressure, and tank thresholds.' : 'Try changing the severity, status, zone, or search filters.'}
             </p>
           </div>
         ) : (
-          filtered.map((a, idx) => {
-            const alertKey = a.id || `${a.zone_id}-${a.type}-${idx}`
+          filtered.map((a) => {
+            const alertKey = a.id || `${a.zone_id}-${a.type}`
             const isAck = acknowledgedIds.includes(alertKey)
             return (
               <div
@@ -96,7 +143,7 @@ export default function AlertsPage({
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-slate-900 dark:text-white">
-                        {a.zone_id} · {a.zone_name}
+                        {a.zone_id} Â· {a.zone_name}
                       </span>
                       <StatusBadge variant={a.severity}>{a.severity.toUpperCase()}</StatusBadge>
                       <StatusBadge variant="neutral">{a.type.replace('_', ' ')}</StatusBadge>
@@ -134,7 +181,7 @@ export default function AlertsPage({
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>
             <strong>Possible Leakage (High):</strong> Triggered when{' '}
-            <code>(inlet_flow - outlet_flow) &gt; max(15, inlet_flow × 0.25)</code> and line
+            <code>(inlet_flow - outlet_flow) &gt; max(15, inlet_flow Ã— 0.25)</code> and line
             pressure drops below threshold (default 1.8 bar).
           </li>
           <li>
@@ -144,5 +191,6 @@ export default function AlertsPage({
         </ul>
       </div>
     </div>
+    </Localize>
   )
 }

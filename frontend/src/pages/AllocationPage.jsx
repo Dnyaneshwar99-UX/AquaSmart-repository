@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import {
   AlertTriangle,
   Download,
@@ -31,12 +31,15 @@ const STRATEGIES = [
   { id: 'equity', label: 'Equity & Loss-Adjusted' },
 ]
 
+import Localize from '../utils/localize'
+
 export default function AllocationPage({
   data,
   supplyOverrideLiters,
   onChangeSupplyOverride,
   priorityWeighted,
   onChangePriorityWeighted,
+  language = 'en',
 }) {
   const zones = data?.zones || []
   const baseAllocation = data?.allocation || {
@@ -165,7 +168,8 @@ export default function AllocationPage({
   }
 
   return (
-    <div className="space-y-6">
+    <Localize language={language}>
+      <div className="space-y-6">
       {/* KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
@@ -336,7 +340,7 @@ export default function AllocationPage({
             24-Hour Distribution Release Schedule (kL)
           </h3>
           <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-            Planned morning (6–10 AM) and evening (5–9 PM) supply windows
+            Planned morning (6â€“10 AM) and evening (5â€“9 PM) supply windows
           </p>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -380,7 +384,7 @@ export default function AllocationPage({
             </h3>
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Use ±10% quota buttons to fine-tune zone weights
+            Use Â±10% quota buttons to fine-tune zone weights
           </span>
         </div>
 
@@ -472,5 +476,6 @@ export default function AllocationPage({
         </div>
       </div>
     </div>
+    </Localize>
   )
 }
