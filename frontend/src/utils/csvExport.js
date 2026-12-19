@@ -29,3 +29,53 @@ export function exportToCsv(filename, rows) {
   URL.revokeObjectURL(url)
   return true
 }
+
+/**
+ * Parses CSV text into { headers, rows, totalRows } (capped at maxRows for fast UI preview).
+ */
+export function parseCsvPreview(csvText, maxRows = 100) {
+  if (!csvText) return { headers: [], rows: [], totalRows: 0 }
+
+  const lines = csvText.split(/\r?\n/).filter((line) => line.trim().length > 0)
+  if (!lines.length) return { headers: [], rows: [], totalRows: 0 }
+
+  const splitCsvLine = (line) => {
+    const result = []
+    let current = ''
+    let inQuotes = false
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i]
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"'
+          i += 1
+        } else {
+          inQuotes = !inQuotes
+        }
+      } else if (ch === ',' && !inQuotes) {
+        result.push(current.trim())
+        current = ''
+      } else {
+        current += ch
+      }
+    }
+    result.push(current.trim())
+    return result
+  }
+
+  const headers = splitCsvLine(lines[0])
+  const totalRows = Math.max(0, lines.length - 1)
+  const limit = Math.min(lines.length, maxRows + 1)
+  const rows = []
+
+  for (let i = 1; i < limit; i += 1) {
+    const values = splitCsvLine(lines[i])
+    const obj = {}
+    headers.forEach((h, idx) => {
+      obj[h] = values[idx] ?? ''
+    })
+    rows.push(obj)
+  }
+
+  return { headers, rows, totalRows }
+}
