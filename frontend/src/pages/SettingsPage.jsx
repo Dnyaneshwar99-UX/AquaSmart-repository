@@ -117,33 +117,18 @@ export default function SettingsPage({
           </h3>
         </div>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Switch between standalone Demo Simulation and live FastAPI endpoints
+          Connect the dashboard to the configured FastAPI service
         </p>
 
         <div className="mt-5 space-y-4">
           <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
-            <button
-              onClick={() => onChangeMode('demo')}
-              className={`rounded-lg py-2 text-xs font-semibold ${
-                mode === 'demo'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              Demo Simulation Mode
+            <button onClick={() => onChangeMode('demo')} className={`rounded-lg py-2 text-xs font-semibold ${mode === 'demo' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+              Demo data
             </button>
-            <button
-              onClick={() => onChangeMode('live')}
-              className={`rounded-lg py-2 text-xs font-semibold ${
-                mode === 'live'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              Live FastAPI Backend
+            <button onClick={() => onChangeMode('live')} className={`rounded-lg py-2 text-xs font-semibold ${mode === 'live' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+              Live FastAPI
             </button>
           </div>
-
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
               FastAPI Base URL
@@ -169,19 +154,12 @@ export default function SettingsPage({
             )}
             {healthStatus === 'offline' && (
               <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-600">
-                <XCircle className="h-4 w-4" /> Backend unreachable. Start uvicorn or use Demo Mode.
+                <XCircle className="h-4 w-4" /> Backend unreachable. Start FastAPI and configure a live data source.
               </p>
             )}
           </div>
 
-          <div className="rounded-xl bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-            <p className="font-bold">Butibori Nagar Parishad Prototype Notice</p>
-            <p className="mt-1">
-              All included zones (Z1–Z5), population figures, telemetry readings, and forecasts are
-              illustrative DEMO DATA. Do not use for operational municipal decisions without
-              calibrated sensors and verified municipal records.
-            </p>
-          </div>
+
         </div>
       </div>
     </div>

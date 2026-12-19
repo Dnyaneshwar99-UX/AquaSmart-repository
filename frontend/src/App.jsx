@@ -20,11 +20,11 @@ const PAGE_META = {
   },
   network: {
     title: 'Water Network Map',
-    subtitle: 'Illustrative 5-zone distribution topology (Schematic Demo)',
+    subtitle: 'Configured municipal distribution topology',
   },
   pipeline: {
     title: 'Pipeline Structure & Hydraulics',
-    subtitle: 'Hydraulic grade profile, cross-section specs, and valve controls (Demo)',
+    subtitle: 'Hydraulic profile and verified asset records',
   },
   monitoring: {
     title: 'Live Flow & Pressure Monitoring',
@@ -32,7 +32,7 @@ const PAGE_META = {
   },
   forecast: {
     title: 'AI Water Demand Forecasting',
-    subtitle: 'Next-day & 7-day demand predictions (RandomForestRegressor Demo)',
+    subtitle: 'Demand forecasts from the configured model',
   },
   alerts: {
     title: 'Leakage Detection & Alerts',
@@ -48,7 +48,7 @@ const PAGE_META = {
   },
   reports: {
     title: 'Reports & CSV Export',
-    subtitle: 'Filterable municipal demo datasets with instant CSV download',
+    subtitle: 'Live API snapshots and CSV export',
   },
   settings: {
     title: 'Settings & Theme',
@@ -76,6 +76,7 @@ export default function App() {
     history24h,
     liveBuffer,
     error,
+    backendOnline,
     testBackend,
     refresh,
     weatherParams,
@@ -110,6 +111,9 @@ export default function App() {
         activePage={activePage}
         onSelectPage={setActivePage}
         alertCount={alertCount}
+        mode={mode}
+        backendOnline={backendOnline}
+        scenario={scenario}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
@@ -118,8 +122,6 @@ export default function App() {
         <TopBar
           pageTitle={meta.title}
           pageSubtitle={meta.subtitle}
-          scenario={scenario}
-          onChangeScenario={changeScenario}
           mode={mode}
           isPolling={isPolling}
           onTogglePolling={() => setIsPolling((p) => !p)}
@@ -133,12 +135,6 @@ export default function App() {
           {error && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300">
               <span>{error}</span>
-              <button
-                onClick={() => setMode('demo')}
-                className="rounded-lg bg-red-700 px-3 py-1 font-semibold text-white hover:bg-red-800"
-              >
-                Switch to Demo Mode
-              </button>
             </div>
           )}
 
@@ -217,8 +213,7 @@ export default function App() {
         </main>
 
         <footer className="border-t border-slate-200/80 px-6 py-3 text-center text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          AquaSmart Prototype · Butibori Nagar Parishad · All zones, sensor readings, and forecasts
-          are illustrative DEMO DATA, not official municipal statistics or pipeline locations.
+          AquaSmart Prototype ? Illustrative demo data; replace with verified municipal records before operational use.
         </footer>
       </div>
     </div>

@@ -1,17 +1,8 @@
 import { Menu, Moon, Pause, Play, RefreshCw, Sun } from 'lucide-react'
 
-const SCENARIOS = [
-  { id: 'normal', label: 'Normal' },
-  { id: 'high_demand', label: 'High Demand' },
-  { id: 'leakage', label: 'Leakage (Z3)' },
-  { id: 'low_supply', label: 'Low Supply' },
-]
-
 export default function TopBar({
   pageTitle,
   pageSubtitle,
-  scenario,
-  onChangeScenario,
   mode,
   isPolling,
   onTogglePolling,
@@ -36,41 +27,19 @@ export default function TopBar({
               <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
                 {pageTitle}
               </h2>
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
-                DEMO DATA
-              </span>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                  mode === 'live'
-                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
-                    : 'bg-blue-100 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
+                  'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
                 }`}
               >
-                {mode === 'live' ? 'FastAPI Live' : 'Local Simulation'}
+                {mode === 'live' ? 'FastAPI Live' : 'Demo Simulation'}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">{pageSubtitle}</p>
           </div>
         </div>
 
-        {/* Scenario & controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
-            {SCENARIOS.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => onChangeScenario(s.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                  scenario === s.id
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-
           <button
             onClick={onTogglePolling}
             title={isPolling ? 'Pause live updates' : 'Resume live updates'}

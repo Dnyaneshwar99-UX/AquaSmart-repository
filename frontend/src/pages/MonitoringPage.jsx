@@ -153,6 +153,7 @@ export default function MonitoringPage({ data, liveBuffer, history24h }) {
                 <th className="pb-2.5 font-semibold">Flow Gap</th>
                 <th className="pb-2.5 font-semibold">Pressure (bar)</th>
                 <th className="pb-2.5 font-semibold">Tank (%)</th>
+                <th className="pb-2.5 font-semibold">Pump</th>
                 <th className="pb-2.5 font-semibold">Updated</th>
               </tr>
             </thead>
@@ -184,6 +185,15 @@ export default function MonitoringPage({ data, liveBuffer, history24h }) {
                       </span>
                     </td>
                     <td className="py-3">{t.tank_level_pct}%</td>
+                    <td className="py-3">
+                      {t.pump_status ? (
+                        <StatusBadge variant={t.pump_status === 'ON' ? 'low' : 'medium'}>
+                          {t.pump_status}
+                        </StatusBadge>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
+                    </td>
                     <td className="py-3 text-xs text-slate-500 dark:text-slate-400">
                       {formatTime(t.timestamp)}
                     </td>

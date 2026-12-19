@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { checkBackendHealth, getDashboardData, setSimulationScenario } from '../services/api'
 import { generate24HourHistory } from '../services/mockData'
 
+const INITIAL_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1'
+).replace(/\/+$/, '')
+
 export function useAquaData() {
-  const [mode, setMode] = useState('demo') // 'demo' | 'live'
-  const [baseUrl, setBaseUrl] = useState(
-    import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1'
-  )
+  const [mode, setMode] = useState('demo')
+  const [baseUrl, setBaseUrl] = useState(INITIAL_BASE_URL)
   const [scenario, setScenario] = useState('normal')
   const [pollingMs, setPollingMs] = useState(3500)
   const [isPolling, setIsPolling] = useState(true)
@@ -29,6 +31,19 @@ export function useAquaData() {
   const [priorityWeighted, setPriorityWeighted] = useState(false)
   const [acknowledgedAlertIds, setAcknowledgedAlertIds] = useState([])
 
+  // Auto-detect running FastAPI backend on startup so frontend integrates immediately
+  useEffect(() => {
+    let active = true
+    checkBackendHealth(INITIAL_BASE_URL).then((ok) => {
+      if (!active) return
+      setBackendOnline(ok)
+      // Keep demo data as the default; users can switch to the API in Settings.
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const refresh = useCallback(async () => {
     try {
       const result = await getDashboardData({
@@ -42,6 +57,13 @@ export function useAquaData() {
       })
       setData(result)
       setError('')
+      if (mode === 'live') {
+        setBackendOnline(true)
+        if (result.scenario && result.scenario !== scenario) {
+          setScenario(result.scenario)
+          setHistory24h(generate24HourHistory(result.scenario))
+        }
+      }
 
       // Append aggregate reading to live stream buffer (keep last 18 points)
       if (result?.telemetry?.length) {
@@ -66,9 +88,12 @@ export function useAquaData() {
         ])
       }
     } catch (err) {
+      if (mode === 'live') {
+        setBackendOnline(false)
+      }
       setError(
         mode === 'live'
-          ? `FastAPI backend unreachable at ${baseUrl} (${err.message}). Switch to Demo Mode in Settings or start uvicorn.`
+          ? `FastAPI backend unavailable at ${baseUrl} (${err.message}). Use demo data or start the backend.`
           : err.message
       )
     }
@@ -85,14 +110,40 @@ export function useAquaData() {
   }, [isPolling, pollingMs, refresh])
 
   const changeScenario = async (nextScenario) => {
+    try {
+      await setSimulationScenario(nextScenario, { mode, baseUrl })
+      if (mode === 'live') {
+        setBackendOnline(true)
+        setError('')
+      }
+    } catch (err) {
+      if (mode === 'live') {
+        setBackendOnline(false)
+      }
+      setError(`Failed to update scenario to '${nextScenario}' (${err.message}).`)
+      return
+    }
+
     setScenario(nextScenario)
     setSupplyOverrideLiters(null)
     setHistory24h(generate24HourHistory(nextScenario))
     setAcknowledgedAlertIds([])
-    try {
-      await setSimulationScenario(nextScenario, { mode, baseUrl })
-    } catch {
-      // Ignore if backend is offline in demo mode
+
+    if (mode === 'live') {
+      try {
+        const result = await getDashboardData({
+          mode: 'live',
+          baseUrl,
+          scenario: nextScenario,
+          weatherParams,
+          thresholds,
+          supplyOverrideLiters: null,
+          priorityWeighted,
+        })
+        setData(result)
+      } catch (err) {
+        setError(`Scenario updated, but refresh failed (${err.message}).`)
+      }
     }
   }
 

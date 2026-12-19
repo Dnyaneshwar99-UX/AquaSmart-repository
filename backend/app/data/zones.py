@@ -1,4 +1,4 @@
-# Illustrative demo zones only. Not official Butibori ward boundaries or population.
+﻿# Illustrative demo zones only. Not official Butibori ward boundaries or population.
 ZONES = [
     {"zone_id": "Z1", "name": "Residential North", "type": "residential", "population": 5000, "available_supply_liters": 400000, "priority": 1},
     {"zone_id": "Z2", "name": "Residential South", "type": "residential", "population": 4200, "available_supply_liters": 330000, "priority": 1},

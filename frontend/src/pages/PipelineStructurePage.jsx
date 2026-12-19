@@ -74,10 +74,8 @@ export default function PipelineStructurePage({ data, scenario }) {
       <div className="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
         <div>
-          <span className="font-bold">Illustrative Pipeline Engineering Model (DEMO DATA):</span>{' '}
-          Pipe materials, diameters, wall thicknesses, Hazen-Williams C-factors, and elevations are
-          synthetic engineering examples for Butibori Nagar Parishad demonstration, not actual
-          underground GIS or municipal asset records.
+          <span className="font-bold">Municipal Pipeline Asset Records:</span>{' '}
+          No pipeline asset registry is configured. Add verified GIS and engineering records to display this view.
         </div>
       </div>
 
@@ -87,7 +85,7 @@ export default function PipelineStructurePage({ data, scenario }) {
           title="Modeled Trunk Length"
           value={totalLengthKm.toFixed(1)}
           unit="km"
-          subtitle="5 primary demo segments"
+          subtitle="Configured network assets"
           trend="DI · HDPE · MS"
           icon={Ruler}
           accent="blue"

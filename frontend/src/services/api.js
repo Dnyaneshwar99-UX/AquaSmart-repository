@@ -5,17 +5,31 @@ import {
   generateMockForecast,
   generateMockTelemetry,
 } from './mockData'
-
-const DEFAULT_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1'
+const DEFAULT_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1'
+).replace(/\/+$/, '')
 
 let localScenario = 'normal'
+
+function normalizeBaseUrl(url) {
+  return (url || DEFAULT_BASE_URL).trim().replace(/\/+$/, '')
+}
 
 async function fetchJson(url, options = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 3000)
   try {
     const res = await fetch(url, { ...options, signal: controller.signal })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`
+      try {
+        const errBody = await res.json()
+        if (errBody?.detail) detail = errBody.detail
+      } catch {
+        // Keep HTTP status message when response body is not JSON
+      }
+      throw new Error(detail)
+    }
     return await res.json()
   } finally {
     clearTimeout(timer)
@@ -23,8 +37,9 @@ async function fetchJson(url, options = {}) {
 }
 
 export async function checkBackendHealth(baseUrl = DEFAULT_BASE_URL) {
+  const apiBase = normalizeBaseUrl(baseUrl)
   try {
-    const res = await fetchJson(`${baseUrl}/health`)
+    const res = await fetchJson(`${apiBase}/health`)
     return res?.status === 'ok'
   } catch {
     return false
@@ -32,11 +47,10 @@ export async function checkBackendHealth(baseUrl = DEFAULT_BASE_URL) {
 }
 
 /**
- * Fetches dashboard bundle either from the Python FastAPI backend ('live')
- * or from the deterministic local simulation engine ('demo').
+ * Fetches dashboard data from FastAPI or uses local dummy records in demo mode.
  */
 export async function getDashboardData({
-  mode = 'demo',
+  mode = 'live',
   baseUrl = DEFAULT_BASE_URL,
   scenario = localScenario,
   weatherParams = { temperature_c: 30, rainfall_mm: 0, day_of_week_num: 1 },
@@ -45,59 +59,62 @@ export async function getDashboardData({
   priorityWeighted = false,
 } = {}) {
   if (mode === 'live') {
+    const apiBase = normalizeBaseUrl(baseUrl)
     const [zones, telemetry, forecast, alerts, allocation] = await Promise.all([
-      fetchJson(`${baseUrl}/zones`),
-      fetchJson(`${baseUrl}/telemetry/latest`),
-      fetchJson(`${baseUrl}/forecast`),
-      fetchJson(`${baseUrl}/alerts`),
-      fetchJson(`${baseUrl}/allocation`),
+      fetchJson(`${apiBase}/zones`),
+      fetchJson(`${apiBase}/telemetry/latest`),
+      fetchJson(`${apiBase}/forecast`),
+      fetchJson(`${apiBase}/alerts`),
+      fetchJson(`${apiBase}/allocation`),
     ])
 
-    // Enrich backend zones with UI schematic metadata when matching Z1-Z5
-    const enrichedZones = zones.map((z) => {
-      const demoMatch = DEMO_ZONES.find((d) => d.zone_id === z.zone_id)
-      return demoMatch ? { ...demoMatch, ...z } : z
-    })
+    // Give backend alerts stable IDs and matching telemetry timestamps for UI acknowledgement
+    const telemetryByZone = Object.fromEntries(telemetry.map((t) => [t.zone_id, t]))
+    const enrichedAlerts = (alerts || []).map((a) => ({
+      ...a,
+      id: a.id || `${a.type}-${a.zone_id}`,
+      timestamp: a.timestamp || telemetryByZone[a.zone_id]?.timestamp || new Date().toISOString(),
+    }))
 
     return {
       source: 'live',
-      zones: enrichedZones,
+      scenario: telemetry[0]?.scenario || scenario,
+      zones,
       telemetry,
       forecast,
-      alerts,
+      alerts: enrichedAlerts,
       allocation,
     }
   }
 
-  // Demo simulation mode (standalone frontend)
   const telemetry = generateMockTelemetry(scenario)
   const forecast = generateMockForecast(scenario, weatherParams)
   const alerts = detectMockAlerts(telemetry, thresholds)
-
-  const baseAvailable = DEMO_ZONES.reduce((sum, z) => sum + z.available_supply_liters, 0)
-  const effectiveAvailable =
-    supplyOverrideLiters !== null
-      ? supplyOverrideLiters
-      : scenario === 'low_supply'
-      ? Math.round(baseAvailable * 0.65)
-      : baseAvailable
-
-  const allocation = computeMockAllocation(forecast, effectiveAvailable, priorityWeighted)
+  const totalSupply = DEMO_ZONES.reduce((sum, zone) => sum + zone.available_supply_liters, 0)
+  const availableSupply = supplyOverrideLiters ?? (scenario === 'low_supply' ? totalSupply * 0.65 : totalSupply)
 
   return {
     source: 'demo',
+    scenario,
     zones: DEMO_ZONES,
     telemetry,
     forecast,
     alerts,
-    allocation,
+    allocation: computeMockAllocation(forecast, availableSupply, priorityWeighted),
   }
+
 }
 
-export async function setSimulationScenario(scenario, { mode = 'demo', baseUrl = DEFAULT_BASE_URL } = {}) {
+export async function setSimulationScenario(
+  scenario,
+  { mode = 'live', baseUrl = DEFAULT_BASE_URL } = {}
+) {
   localScenario = scenario
   if (mode === 'live') {
-    return fetchJson(`${baseUrl}/simulation/scenario/${scenario}`, { method: 'POST' })
+    const apiBase = normalizeBaseUrl(baseUrl)
+    return fetchJson(`${apiBase}/simulation/scenario/${encodeURIComponent(scenario)}`, {
+      method: 'POST',
+    })
   }
   return { scenario, status: 'updated', source: 'demo' }
 }

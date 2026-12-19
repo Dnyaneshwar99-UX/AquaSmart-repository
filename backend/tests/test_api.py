@@ -60,6 +60,8 @@ def test_telemetry_latest():
     readings = res.json()
     assert len(readings) == 5
     assert all(r["scenario"] == "normal" for r in readings)
+    assert all(r["pump_status"] in ("ON", "OFF") for r in readings)
+    assert all(r["is_simulated"] is True for r in readings)
 
 
 def test_scenarios_and_alerts():

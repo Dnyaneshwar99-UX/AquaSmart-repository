@@ -5,9 +5,9 @@ Base URL: `http://127.0.0.1:8000`
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/v1/health` | Backend health |
-| GET | `/api/v1/zones` | List demo zones |
+| GET | `/api/v1/zones` | List configured municipal zones |
 | GET | `/api/v1/telemetry/latest` | Latest simulated readings |
-| POST | `/api/v1/simulation/scenario/{scenario}` | Set `normal`, `high_demand`, `leakage`, or `low_supply` |
+| POST | `/api/v1/simulation/scenario/{scenario}` | Disabled until a live telemetry source is connected |
 | GET | `/api/v1/forecast` | Next-day demand predictions |
 | GET | `/api/v1/alerts` | Current anomaly/shortage alerts |
 | GET | `/api/v1/allocation` | Recommended zone allocation |

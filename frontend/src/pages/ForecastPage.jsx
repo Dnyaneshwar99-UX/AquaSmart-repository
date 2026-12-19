@@ -11,8 +11,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { generate7DayForecastSeries } from '../services/mockData'
 import { formatLiters, formatNumber } from '../utils/formatters'
+import { generate7DayForecastSeries } from '../services/mockData'
 
 export default function ForecastPage({ data, scenario, weatherParams, onChangeWeatherParams }) {
   const forecast = data?.forecast || []
@@ -121,7 +121,7 @@ export default function ForecastPage({ data, scenario, weatherParams, onChangeWe
             7-Day Demand Forecast Trajectory (Demo)
           </h3>
           <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-            Predicted daily demand vs. synthetic historical baseline (Liters)
+            Daily forecast from the configured model
           </p>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">

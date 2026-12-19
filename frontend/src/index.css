@@ -39,3 +39,135 @@ body {
 .animate-flow-dash {
   animation: flowDash 1.2s linear infinite;
 }
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+@keyframes waterWave {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-water-wave {
+  animation: waterWave 3.2s linear infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes sheenSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.card-3d-shell {
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out, box-shadow 0.25s ease-out, border-color 0.25s ease-out;
+  will-change: transform;
+}
+
+.card-3d-inner {
+  transform: translateZ(18px);
+}
+
+.glass-hud {
+  background: rgba(7, 21, 43, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.tank-3d-cylinder {
+  box-shadow:
+    inset 8px 0 14px rgba(255, 255, 255, 0.3),
+    inset -8px 0 16px rgba(15, 23, 42, 0.35),
+    0 12px 24px -10px rgba(2, 132, 199, 0.35);
+}
+
+.tank-liquid-gloss {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.06) 28%,
+    rgba(15, 23, 42, 0.1) 65%,
+    rgba(15, 23, 42, 0.28) 100%
+  );
+}
+
+.sidebar-surface {
+  background:
+    radial-gradient(ellipse 110% 42% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 62%),
+    radial-gradient(ellipse 90% 36% at 0% 100%, rgba(37, 99, 235, 0.06), transparent 60%),
+    linear-gradient(180deg, #07111f 0%, #07101c 56%, #050c17 100%);
+}
+
+.sidebar-logo-glow {
+  box-shadow:
+    0 0 0 1px rgba(125, 211, 252, 0.22) inset,
+    0 4px 16px -4px rgba(14, 165, 233, 0.35),
+    0 2px 6px rgba(2, 6, 23, 0.5);
+}
+
+.sidebar-nav-active {
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.22) 0%, rgba(30, 64, 175, 0.16) 55%, rgba(15, 23, 42, 0.12) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.08),
+    inset 0 0 0 1px rgba(56, 189, 248, 0.18),
+    0 2px 10px -4px rgba(14, 165, 233, 0.24);
+}
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.16) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.28);
+}

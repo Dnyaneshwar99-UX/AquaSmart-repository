@@ -39,16 +39,9 @@ def _fetch_telemetry():
         readings = get_latest_readings()
     except Exception as exc:
         logger.exception("Failed to fetch telemetry readings from simulator.")
-        raise HTTPException(
-            status_code=503,
-            detail="Telemetry simulator is unavailable.",
-        ) from exc
-
+        raise HTTPException(status_code=503, detail="Telemetry simulator is unavailable.") from exc
     if not readings:
-        raise HTTPException(
-            status_code=503,
-            detail="No telemetry readings available.",
-        )
+        raise HTTPException(status_code=503, detail="No telemetry readings available.")
     return readings
 
 
@@ -123,15 +116,7 @@ def update_scenario(
             status_code=400,
             detail=f"Invalid scenario '{scenario}'. Use one of: {list(ALLOWED_SCENARIOS)}",
         )
-    try:
-        set_scenario(scenario)
-    except Exception as exc:
-        logger.exception("Failed to update simulation scenario to %s.", scenario)
-        raise HTTPException(
-            status_code=503,
-            detail="Failed to update simulation scenario.",
-        ) from exc
-
+    set_scenario(scenario)
     return ScenarioResponse(scenario=scenario, status="updated")
 
 
