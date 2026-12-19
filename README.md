@@ -1,7 +1,7 @@
 # AquaSmart – Smart City Water Supply System
 **Hackathon prototype | PS 1.2 – Butibori Nagar Parishad**
 
-A software-first prototype for municipal water monitoring, demand forecasting, anomaly/leakage alerts, and zone-wise allocation. Sensor readings and municipal consumption records are simulated unless replaced with verified real data.
+A software-first prototype for municipal water monitoring, demand forecasting, anomaly/leakage alerts, and zone-wise allocation. It includes synthetic sample records and a local simulation for development. Replace them with verified municipal data before operational use.
 
 ## Proposed architecture
 
@@ -12,12 +12,12 @@ React + Tailwind dashboard
         v
 FastAPI backend
   |-- /api/v1/zones       zone configuration
-  |-- /api/v1/telemetry   simulated/live sensor readings
+  |-- /api/v1/telemetry   configured sensor readings
   |-- /api/v1/forecast    next-day demand prediction
   |-- /api/v1/alerts      anomaly and shortage alerts
   |-- /api/v1/allocation recommended zone allocation
         |
-        +--> Python simulator (five demo zones)
+        +--> Python simulator (dummy data) or configured live telemetry source
         +--> ML model (Scikit-learn RandomForestRegressor)
         +--> Rule-based anomaly detection
         +--> Allocation logic
@@ -30,7 +30,7 @@ FastAPI backend
 |---|---|---|
 | Frontend dashboard | Member 1 | `frontend/` |
 | Backend/API + integration | Member 2 | `backend/app/api/`, `backend/app/schemas/` |
-| Simulator + data | Member 3 | `backend/app/simulation/`, `backend/data/` |
+| Telemetry integration + data | Member 3 | `backend/app/simulation/`, `backend/data/` |
 | ML + allocation + testing | Member 4 | `backend/app/ml/`, `backend/app/services/`, `backend/tests/` |
 
 If there are fewer members, combine simulator/data with ML, or backend/API with integration.
@@ -39,12 +39,12 @@ If there are fewer members, combine simulator/data with ML, or backend/API with 
 
 - `frontend/` – React user interface, charts, zone map, API client.
 - `backend/app/api/` – HTTP endpoints.
-- `backend/app/simulation/` – generates changing demo sensor readings.
+- `backend/app/simulation/` – generates dummy sensor readings for development; connect an approved telemetry source for live operation.
 - `backend/app/ml/` – model training and prediction.
 - `backend/app/services/` – leakage/anomaly checks, allocation, alert logic.
-- `backend/data/` – synthetic CSV data and zone configuration.
+- `backend/data/` – synthetic development CSVs; replace with approved verified records for real use.
 - `backend/models/` – saved trained model (generated locally; not committed).
-- `docs/` – architecture, API contract, demo scenarios, data dictionary.
+- `docs/` – architecture, API contract, scenario definitions, data dictionary.
 - `scripts/` – helper scripts for generating data and training.
 - `tests/` – backend tests.
 
@@ -77,7 +77,7 @@ npm run dev
 
 Vite usually serves the app at `http://localhost:5173`.
 
-### Train the demo model
+### Configure and train the demand model
 
 From the `backend/` directory with the virtual environment active:
 
@@ -85,16 +85,21 @@ From the `backend/` directory with the virtual environment active:
 python -m app.ml.train
 ```
 
-The model is trained from the included **synthetic** `data/water_consumption.csv` and saved under `models/`.
+The included `backend/data/water_consumption.csv` is synthetic training data. Run this command to train and save a local model under `backend/models/`. Replace the CSV with approved historical data before operational use.
+
+## Operational workflow
+
+1. Start the backend and frontend using Quick Start. The dashboard defaults to local dummy data and works without a backend.
+2. Switch to Live FastAPI in Settings to request zones, telemetry, forecasts, alerts, and allocations from the backend.
+3. For real operation, replace the illustrative zones and synthetic training CSV with approved municipal records, connect an authorized telemetry source, then train and validate the model.
+4. Have operations staff review alerts and allocation recommendations; validate the outputs locally before use.
 
 ## Important prototype assumptions
 
-1. Five demo zones are illustrative, not official Butibori administrative zones.
-2. All included consumption and telemetry values are synthetic examples.
-3. The forecast is a hackathon demonstration, not an operational municipal forecast.
-4. Leakage alerts are heuristic indicators. A real deployment needs calibrated sensors, pressure/flow network modelling, and field verification.
-5. Allocation is a recommendation only. Actual municipal allocation requires validated supply, demand, legal, operational, and public-health constraints.
-6. Keep real API keys and credentials in `.env`; never commit them.
+1. Included zone, telemetry, and consumption records are synthetic examples, not official municipal records or validated network assets.
+2. Leakage alerts are heuristic indicators. A real deployment needs calibrated sensors, pressure/flow network modelling, and field verification.
+3. Allocation is a recommendation only. Actual municipal allocation requires validated supply, demand, legal, operational, and public-health constraints.
+4. Keep real API keys and credentials in `.env`; never commit them.
 
 ## Git collaboration
 

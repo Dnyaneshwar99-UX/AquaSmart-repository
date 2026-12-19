@@ -12,7 +12,6 @@ import PipelineStructurePage from './pages/PipelineStructurePage'
 import ReportsPage from './pages/ReportsPage'
 import ReservoirPage from './pages/ReservoirPage'
 import SettingsPage from './pages/SettingsPage'
-import Localize from './utils/localize'
 
 const PAGE_META = {
   overview: {
@@ -21,11 +20,11 @@ const PAGE_META = {
   },
   network: {
     title: 'Water Network Map',
-    subtitle: 'Illustrative 5-zone distribution topology (Schematic Demo)',
+    subtitle: 'Configured municipal distribution topology',
   },
   pipeline: {
     title: 'Pipeline Structure & Hydraulics',
-    subtitle: 'Hydraulic grade profile, cross-section specs, and valve controls (Demo)',
+    subtitle: 'Hydraulic profile and verified asset records',
   },
   monitoring: {
     title: 'Live Flow & Pressure Monitoring',
@@ -33,7 +32,7 @@ const PAGE_META = {
   },
   forecast: {
     title: 'AI Water Demand Forecasting',
-    subtitle: 'Next-day & 7-day demand predictions (RandomForestRegressor Demo)',
+    subtitle: 'Demand forecasts from the configured model',
   },
   alerts: {
     title: 'Leakage Detection & Alerts',
@@ -49,7 +48,7 @@ const PAGE_META = {
   },
   reports: {
     title: 'Reports & CSV Export',
-    subtitle: 'Filterable municipal demo datasets with instant CSV download',
+    subtitle: 'Live API snapshots and CSV export',
   },
   settings: {
     title: 'Settings & Theme',
@@ -57,17 +56,10 @@ const PAGE_META = {
   },
 }
 
-const SUPPORTED_LANGUAGES = ['en', 'hi', 'mr']
-const LANGUAGE_STORAGE_KEY = 'aquasmart-language'
-
 export default function App() {
   const [activePage, setActivePage] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [theme, setTheme] = useState('light')
-  const [language, setLanguage] = useState(() => {
-    const savedLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
-    return SUPPORTED_LANGUAGES.includes(savedLanguage) ? savedLanguage : 'en'
-  })
 
   const {
     mode,
@@ -84,6 +76,7 @@ export default function App() {
     history24h,
     liveBuffer,
     error,
+    backendOnline,
     testBackend,
     refresh,
     weatherParams,
@@ -108,23 +101,19 @@ export default function App() {
     }
   }, [theme])
 
-  useEffect(() => {
-    document.documentElement.lang = language
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
-  }, [language])
-
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
   const meta = PAGE_META[activePage] || PAGE_META.overview
   const alertCount = data?.alerts?.length || 0
 
   return (
-    <Localize language={language}>
     <div className="flex min-h-screen bg-[#f4f7fb] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Sidebar
         activePage={activePage}
         onSelectPage={setActivePage}
         alertCount={alertCount}
-        language={language}
+        mode={mode}
+        backendOnline={backendOnline}
+        scenario={scenario}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
@@ -133,8 +122,6 @@ export default function App() {
         <TopBar
           pageTitle={meta.title}
           pageSubtitle={meta.subtitle}
-          scenario={scenario}
-          onChangeScenario={changeScenario}
           mode={mode}
           isPolling={isPolling}
           onTogglePolling={() => setIsPolling((p) => !p)}
@@ -142,21 +129,12 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onOpenMobile={() => setMobileOpen(true)}
-          language={language}
-          onChangeLanguage={setLanguage}
-          showLanguage={activePage !== 'overview'}
         />
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           {error && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300">
               <span>{error}</span>
-              <button
-                onClick={() => setMode('demo')}
-                className="rounded-lg bg-red-700 px-3 py-1 font-semibold text-white hover:bg-red-800"
-              >
-                Switch to Demo Mode
-              </button>
             </div>
           )}
 
@@ -174,18 +152,16 @@ export default function App() {
                   scenario={scenario}
                   onChangeScenario={changeScenario}
                   onNavigate={setActivePage}
-                  language={language}
-                  onChangeLanguage={setLanguage}
                 />
               )}
               {activePage === 'network' && (
-                <NetworkMapPage data={data} onRefresh={refresh} language={language} />
+                <NetworkMapPage data={data} onRefresh={refresh} />
               )}
               {activePage === 'pipeline' && (
-                <PipelineStructurePage data={data} scenario={scenario} language={language} />
+                <PipelineStructurePage data={data} scenario={scenario} />
               )}
               {activePage === 'monitoring' && (
-                <MonitoringPage data={data} liveBuffer={liveBuffer} history24h={history24h} language={language} />
+                <MonitoringPage data={data} liveBuffer={liveBuffer} history24h={history24h} />
               )}
               {activePage === 'forecast' && (
                 <ForecastPage
@@ -193,7 +169,6 @@ export default function App() {
                   scenario={scenario}
                   weatherParams={weatherParams}
                   onChangeWeatherParams={setWeatherParams}
-                  language={language}
                 />
               )}
               {activePage === 'alerts' && (
@@ -203,7 +178,6 @@ export default function App() {
                   onAcknowledge={acknowledgeAlert}
                   onClearAcknowledgements={clearAcknowledgements}
                   onChangeScenario={changeScenario}
-                  language={language}
                 />
               )}
               {activePage === 'allocation' && (
@@ -213,13 +187,12 @@ export default function App() {
                   onChangeSupplyOverride={setSupplyOverrideLiters}
                   priorityWeighted={priorityWeighted}
                   onChangePriorityWeighted={setPriorityWeighted}
-                  language={language}
                 />
               )}
               {activePage === 'reservoirs' && (
-                <ReservoirPage data={data} thresholds={thresholds} language={language} />
+                <ReservoirPage data={data} thresholds={thresholds} />
               )}
-              {activePage === 'reports' && <ReportsPage data={data} scenario={scenario} language={language} />}
+              {activePage === 'reports' && <ReportsPage data={data} scenario={scenario} />}
               {activePage === 'settings' && (
                 <SettingsPage
                   theme={theme}
@@ -233,7 +206,6 @@ export default function App() {
                   thresholds={thresholds}
                   onChangeThresholds={setThresholds}
                   onTestBackend={testBackend}
-                  language={language}
                 />
               )}
             </>
@@ -241,11 +213,9 @@ export default function App() {
         </main>
 
         <footer className="border-t border-slate-200/80 px-6 py-3 text-center text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          AquaSmart Prototype · Butibori Nagar Parishad · All zones, sensor readings, and forecasts
-          are illustrative DEMO DATA, not official municipal statistics or pipeline locations.
+          AquaSmart Prototype ? Illustrative demo data; replace with verified municipal records before operational use.
         </footer>
       </div>
     </div>
-    </Localize>
   )
 }

@@ -8,7 +8,7 @@ MODEL_PATH = ROOT / "models" / "water_demand_model.joblib"
 
 def forecast_all_zones():
     if not MODEL_PATH.exists():
-        # Transparent fallback until the team trains the included demo model.
+        # Clearly marked prototype estimate when a trained model is unavailable.
         return [
             {"zone_id": z["zone_id"], "zone_name": z["name"],
              "predicted_demand_liters": round(z["population"] * 85)}

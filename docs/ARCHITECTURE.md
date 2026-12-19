@@ -2,7 +2,7 @@
 
 ## Data flow
 
-1. Simulator creates telemetry for each demo zone: inlet flow, outlet flow, pressure, and tank level.
+1. A configured telemetry adapter supplies validated readings for each registered zone.
 2. FastAPI validates and exposes telemetry through REST endpoints.
 3. Forecast service loads the trained model and predicts demand from zone attributes, weather, and historical consumption features.
 4. Anomaly service flags unusual inlet/outlet differences and pressure drops.

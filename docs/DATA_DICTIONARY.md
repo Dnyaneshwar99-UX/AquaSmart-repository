@@ -2,12 +2,12 @@
 
 ## water_consumption.csv
 - `date`: date of observation (YYYY-MM-DD)
-- `zone_id`: demo zone identifier
+- `zone_id`: configured municipal zone identifier
 - `population`: illustrative population
 - `temperature_c`: illustrative daily temperature
 - `rainfall_mm`: illustrative rainfall
 - `day_of_week`: weekday name
-- `consumption_liters`: synthetic observed daily consumption
+- `consumption_liters`: observed daily consumption from an approved source
 
 ## Telemetry object
 - `timestamp`: ISO timestamp

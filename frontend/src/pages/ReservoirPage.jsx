@@ -238,9 +238,11 @@ export default function ReservoirPage({ data, thresholds, language = 'en' }) {
                   </StatusBadge>
                 </div>
 
-                {/* Visual Tank Gauge with Dead Storage & Target Setpoint Marker */}
+                {/* 3D Glass Tank Cylinder Gauge with Dead Storage, Animated Wave & Setpoint */}
                 <div className="mt-4 flex items-center gap-4">
-                  <div className="relative h-32 w-18 shrink-0 overflow-hidden rounded-xl border-2 border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
+                  <div className="tank-3d-cylinder relative h-36 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-slate-300/80 bg-gradient-to-b from-slate-100 to-slate-200 dark:border-slate-600/70 dark:from-slate-800 dark:to-slate-900">
+                    {/* Subtle specular vertical glass reflection */}
+                    <div className="pointer-events-none absolute inset-y-0 left-2 z-30 w-2 bg-gradient-to-r from-white/45 to-transparent blur-[1px]" />
                     {/* Dead storage zone marker (bottom 15%) */}
                     <div
                       className="absolute inset-x-0 bottom-0 z-10 border-t border-dashed border-red-400/70 bg-red-500/10"
@@ -251,19 +253,34 @@ export default function ReservoirPage({ data, thresholds, language = 'en' }) {
                       className="absolute inset-x-0 z-20 border-t-2 border-dashed border-emerald-400"
                       style={{ bottom: `${setpoint}%` }}
                     />
-                    {/* Liquid column */}
+                    {/* 3D Liquid column with animated wave crest */}
                     <div
-                      className={`absolute inset-x-0 bottom-0 transition-all duration-500 ${
+                      className={`tank-liquid-gloss absolute inset-x-0 bottom-0 transition-all duration-700 ${
                         isLow
-                          ? 'bg-red-500/80'
+                          ? 'bg-gradient-to-t from-red-600 via-red-500 to-rose-400'
                           : level > 65
-                          ? 'bg-blue-600/85'
-                          : 'bg-cyan-500/85'
+                          ? 'bg-gradient-to-t from-blue-700 via-blue-500 to-cyan-400'
+                          : 'bg-gradient-to-t from-cyan-600 via-cyan-500 to-sky-300'
                       }`}
-                      style={{ height: `${Math.min(100, Math.max(4, level))}%` }}
-                    />
+                      style={{ height: `${Math.min(100, Math.max(6, level))}%` }}
+                    >
+                      <div className="pointer-events-none absolute -top-2 left-0 flex h-3 w-[200%] animate-water-wave">
+                        <svg viewBox="0 0 120 16" className="h-3 w-1/2" preserveAspectRatio="none">
+                          <path
+                            d="M0,8 C20,0 40,16 60,8 C80,0 100,16 120,8 L120,16 L0,16 Z"
+                            fill="rgba(255,255,255,0.4)"
+                          />
+                        </svg>
+                        <svg viewBox="0 0 120 16" className="h-3 w-1/2" preserveAspectRatio="none">
+                          <path
+                            d="M0,8 C20,0 40,16 60,8 C80,0 100,16 120,8 L120,16 L0,16 Z"
+                            fill="rgba(255,255,255,0.4)"
+                          />
+                        </svg>
+                      </div>
+                    </div>
                     <div className="relative z-30 flex h-full items-center justify-center">
-                      <span className="rounded bg-white/90 px-1.5 py-0.5 text-xs font-bold text-slate-900 shadow-xs">
+                      <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-xs font-extrabold text-slate-900 shadow-sm backdrop-blur-xs">
                         {level}%
                       </span>
                     </div>

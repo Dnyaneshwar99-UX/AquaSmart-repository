@@ -28,7 +28,9 @@ class TelemetryReading(BaseModel):
     outlet_flow_lpm: float
     pressure_bar: float
     tank_level_pct: float
+    pump_status: Literal["ON", "OFF"] = "ON"
     scenario: str
+    is_simulated: bool = True
 
 
 class ScenarioResponse(BaseModel):
