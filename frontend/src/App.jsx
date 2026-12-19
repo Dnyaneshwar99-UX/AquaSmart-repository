@@ -152,7 +152,9 @@ export default function App() {
                 <OverviewPage
                   data={data}
                   history24h={history24h}
+                  liveBuffer={liveBuffer}
                   scenario={scenario}
+                  onChangeScenario={changeScenario}
                   onNavigate={setActivePage}
                 />
               )}

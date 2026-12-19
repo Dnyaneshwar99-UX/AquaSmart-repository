@@ -1,8 +1,17 @@
+import { useState } from 'react'
 import {
   Activity,
   AlertTriangle,
+  ArrowUpRight,
+  BrainCircuit,
+  Database,
+  Download,
   Droplets,
+  FileSpreadsheet,
   Gauge,
+  GitBranch,
+  Layers,
+  Map as MapIcon,
   TrendingUp,
 } from 'lucide-react'
 import {
@@ -19,9 +28,21 @@ import {
 } from 'recharts'
 import KpiCard from '../components/KpiCard'
 import StatusBadge from '../components/StatusBadge'
+import { exportToCsv } from '../utils/csvExport'
 import { formatLiters, formatNumber, formatScenarioLabel } from '../utils/formatters'
 
-export default function OverviewPage({ data, history24h, scenario, onNavigate }) {
+export default function OverviewPage({
+  data,
+  history24h,
+  liveBuffer = [],
+  scenario,
+  onChangeScenario,
+  onNavigate,
+}) {
+  const [chartMode, setChartMode] = useState('24h') // '24h' | 'live'
+  const [exportMsg, setExportMsg] = useState('')
+
+  const zones = data?.zones || []
   const telemetry = data?.telemetry || []
   const alerts = data?.alerts || []
   const forecast = data?.forecast || []
@@ -29,6 +50,8 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
 
   const totalInlet = telemetry.reduce((sum, t) => sum + t.inlet_flow_lpm, 0)
   const totalOutlet = telemetry.reduce((sum, t) => sum + t.outlet_flow_lpm, 0)
+  const unaccountedPct =
+    totalInlet > 0 ? Math.max(0, ((totalInlet - totalOutlet) / totalInlet) * 100) : 0
   const avgPressure = telemetry.length
     ? telemetry.reduce((sum, t) => sum + t.pressure_bar, 0) / telemetry.length
     : 0
@@ -41,6 +64,12 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
     0
   )
 
+  const totalStoredLiters = zones.reduce((sum, z) => {
+    const t = telemetry.find((item) => item.zone_id === z.zone_id)
+    const pct = t?.tank_level_pct ?? 0
+    return sum + (pct / 100) * (z.tank_capacity_liters || 300000)
+  }, 0)
+
   const zoneComparisonData = telemetry.map((t) => {
     const fc = forecast.find((f) => f.zone_id === t.zone_id)
     return {
@@ -52,15 +81,108 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
     }
   })
 
+  const mainChartData =
+    chartMode === 'live' && liveBuffer.length > 1 ? liveBuffer : history24h
+
+  const handleQuickExport = () => {
+    const rows = telemetry.map((t) => {
+      const fc = forecast.find((f) => f.zone_id === t.zone_id)
+      const alloc = (allocation.allocations || []).find((a) => a.zone_id === t.zone_id)
+      return {
+        zone_id: t.zone_id,
+        zone_name: t.zone_name,
+        inlet_flow_lpm: t.inlet_flow_lpm,
+        outlet_flow_lpm: t.outlet_flow_lpm,
+        pressure_bar: t.pressure_bar,
+        tank_level_pct: t.tank_level_pct,
+        predicted_demand_liters: fc?.predicted_demand_liters ?? 0,
+        recommended_allocation_liters: alloc?.recommended_allocation_liters ?? 0,
+        shortage_liters: alloc?.shortage_liters ?? 0,
+        scenario,
+      }
+    })
+    const filename = `aquasmart_overview_${scenario}_${new Date().toISOString().slice(0, 10)}.csv`
+    exportToCsv(filename, rows)
+    setExportMsg(`Exported ${rows.length} zones to ${filename}`)
+    setTimeout(() => setExportMsg(''), 4000)
+  }
+
   return (
     <div className="space-y-6">
+      {/* Command Center Quick Actions Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => onNavigate('network')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1E3B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            <MapIcon className="h-3.5 w-3.5 text-cyan-300" /> 3D Network Map
+          </button>
+          <button
+            onClick={() => onNavigate('pipeline')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <Layers className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> Pipeline Structure
+          </button>
+          <button
+            onClick={() => onNavigate('forecast')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <BrainCircuit className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> AI Forecast
+          </button>
+          <button
+            onClick={() => onNavigate('allocation')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <GitBranch className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> Smart Allocation
+          </button>
+          <button
+            onClick={() => onNavigate('reservoirs')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <Database className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> Reservoirs
+          </button>
+          <button
+            onClick={() => onNavigate('reports')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> 13 CSV Datasets
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => onChangeScenario(scenario === 'leakage' ? 'normal' : 'leakage')}
+            className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+              scenario === 'leakage'
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                : 'bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950/50 dark:text-red-300'
+            }`}
+          >
+            {scenario === 'leakage' ? 'Restore Normal' : 'Test Leakage Alert'}
+          </button>
+          <button
+            onClick={handleQuickExport}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            <Download className="h-3.5 w-3.5" /> Export Snapshot
+          </button>
+        </div>
+      </div>
+
+      {exportMsg && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+          {exportMsg}
+        </div>
+      )}
+
       {/* KPI Row */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           title="Total Network Inflow"
           value={formatNumber(totalInlet, 1)}
           unit="L/min"
-          subtitle={`Accounted outlet: ${formatNumber(totalOutlet, 1)} L/min`}
+          subtitle={`Outlet: ${formatNumber(totalOutlet, 1)} L/m · Loss ${unaccountedPct.toFixed(1)}%`}
           trend={formatScenarioLabel(scenario)}
           icon={Droplets}
           accent="blue"
@@ -69,7 +191,7 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
           title="Avg Distribution Pressure"
           value={avgPressure.toFixed(2)}
           unit="bar"
-          subtitle={`Avg tank level: ${avgTank.toFixed(1)}%`}
+          subtitle={`Stored: ${formatLiters(totalStoredLiters)} (${avgTank.toFixed(1)}%)`}
           trend={avgPressure < 1.8 ? 'Low pressure' : 'Nominal'}
           icon={Gauge}
           accent={avgPressure < 1.8 ? 'amber' : 'cyan'}
@@ -107,22 +229,48 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                24-Hour Diurnal Flow Profile (Demo)
+                {chartMode === 'live'
+                  ? 'Live Streaming Network Flow (Demo)'
+                  : '24-Hour Diurnal Flow Profile (Demo)'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Aggregate inlet vs. accounted outlet flow across 5 illustrative zones
               </p>
             </div>
-            <button
-              onClick={() => onNavigate('monitoring')}
-              className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
-            >
-              Open Live Monitoring →
-            </button>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800">
+                <button
+                  onClick={() => setChartMode('24h')}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+                    chartMode === '24h'
+                      ? 'bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  24h Profile
+                </button>
+                <button
+                  onClick={() => setChartMode('live')}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+                    chartMode === 'live'
+                      ? 'bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  Live Stream
+                </button>
+              </div>
+              <button
+                onClick={() => onNavigate('monitoring')}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+              >
+                Details <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={history24h} margin={{ top: 10, right: 12, left: -10, bottom: 0 }}>
+              <AreaChart data={mainChartData} margin={{ top: 10, right: 12, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="inletGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#2563eb" stopOpacity={0.25} />
@@ -173,14 +321,14 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
                 Active System Alerts
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Real-time anomaly & tank checks
+                Real-time anomaly &amp; tank checks
               </p>
             </div>
             <button
               onClick={() => onNavigate('alerts')}
-              className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+              className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-400"
             >
-              Manage →
+              Manage <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -192,8 +340,14 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
                   No Active Alerts
                 </p>
                 <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
-                  Switch scenario to Leakage or Low Supply in the top bar to test detection.
+                  All 5 illustrative zones are operating within expected thresholds.
                 </p>
+                <button
+                  onClick={() => onChangeScenario('leakage')}
+                  className="mt-3 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                >
+                  Simulate Leakage Scenario
+                </button>
               </div>
             ) : (
               alerts.map((a, idx) => (
@@ -218,12 +372,22 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
       {/* Zone Snapshot & Bar Comparison */}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
-          <h3 className="mb-1 text-base font-bold text-slate-900 dark:text-white">
-            Zone Flow Comparison
-          </h3>
-          <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-            Inlet vs. Outlet L/min across illustrative zones
-          </p>
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Zone Flow Comparison
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Inlet vs. Outlet L/min across illustrative zones
+              </p>
+            </div>
+            <button
+              onClick={() => onNavigate('pipeline')}
+              className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+            >
+              Hydraulics →
+            </button>
+          </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={zoneComparisonData} margin={{ top: 5, right: 10, left: -15, bottom: 0 }}>
@@ -239,7 +403,7 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
           </div>
         </div>
 
-        {/* 5 Zone Cards */}
+        {/* 5 Zone Cards Table with Action Buttons */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-3">
           <div className="mb-4 flex items-center justify-between">
             <div>
@@ -254,7 +418,7 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
               onClick={() => onNavigate('network')}
               className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
             >
-              View Network Map →
+              View 3D Map →
             </button>
           </div>
           <div className="overflow-x-auto">
@@ -263,10 +427,10 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
                 <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800 dark:text-slate-400">
                   <th className="pb-2.5 font-semibold">Zone</th>
                   <th className="pb-2.5 font-semibold">Inlet</th>
-                  <th className="pb-2.5 font-semibold">Outlet</th>
                   <th className="pb-2.5 font-semibold">Pressure</th>
                   <th className="pb-2.5 font-semibold">Tank</th>
                   <th className="pb-2.5 font-semibold">Status</th>
+                  <th className="pb-2.5 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -281,10 +445,7 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
                         {t.zone_name}
                       </td>
                       <td className="py-3 text-slate-600 dark:text-slate-300">
-                        {t.inlet_flow_lpm} L/min
-                      </td>
-                      <td className="py-3 text-slate-600 dark:text-slate-300">
-                        {t.outlet_flow_lpm} L/min
+                        {t.inlet_flow_lpm} L/m
                       </td>
                       <td className="py-3 text-slate-600 dark:text-slate-300">
                         {t.pressure_bar} bar
@@ -296,6 +457,22 @@ export default function OverviewPage({ data, history24h, scenario, onNavigate })
                         <StatusBadge variant={hasAlert ? 'high' : 'low'}>
                           {hasAlert ? 'Attention' : 'Normal'}
                         </StatusBadge>
+                      </td>
+                      <td className="py-3 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            onClick={() => onNavigate('monitoring')}
+                            className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-blue-600 hover:text-white dark:bg-slate-800 dark:text-slate-300"
+                          >
+                            Monitor
+                          </button>
+                          <button
+                            onClick={() => onNavigate('reservoirs')}
+                            className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-blue-600 hover:text-white dark:bg-slate-800 dark:text-slate-300"
+                          >
+                            Tank
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   )
