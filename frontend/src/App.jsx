@@ -1,46 +1,224 @@
 import { useEffect, useState } from 'react'
-import { getDashboardData, setScenario } from './services/api'
+import Sidebar from './components/Sidebar'
+import TopBar from './components/TopBar'
+import { useAquaData } from './hooks/useAquaData'
+import AlertsPage from './pages/AlertsPage'
+import AllocationPage from './pages/AllocationPage'
+import ForecastPage from './pages/ForecastPage'
+import MonitoringPage from './pages/MonitoringPage'
+import NetworkMapPage from './pages/NetworkMapPage'
+import OverviewPage from './pages/OverviewPage'
+import PipelineStructurePage from './pages/PipelineStructurePage'
+import ReportsPage from './pages/ReportsPage'
+import ReservoirPage from './pages/ReservoirPage'
+import SettingsPage from './pages/SettingsPage'
+
+const PAGE_META = {
+  overview: {
+    title: 'Municipal Command Overview',
+    subtitle: 'Butibori Nagar Parishad · Smart Water Supply Telemetry & KPIs',
+  },
+  network: {
+    title: 'Water Network Map',
+    subtitle: 'Illustrative 5-zone distribution topology (Schematic Demo)',
+  },
+  pipeline: {
+    title: 'Pipeline Structure & Hydraulics',
+    subtitle: 'Hydraulic grade profile, cross-section specs, and valve controls (Demo)',
+  },
+  monitoring: {
+    title: 'Live Flow & Pressure Monitoring',
+    subtitle: 'Real-time inlet/outlet flow rates and distribution pressure',
+  },
+  forecast: {
+    title: 'AI Water Demand Forecasting',
+    subtitle: 'Next-day & 7-day demand predictions (RandomForestRegressor Demo)',
+  },
+  alerts: {
+    title: 'Leakage Detection & Alerts',
+    subtitle: 'Heuristic flow-gap, low-pressure, and tank-level anomaly monitor',
+  },
+  allocation: {
+    title: 'Smart Water Allocation',
+    subtitle: 'Supply-demand balancing and zone-wise allocation recommendations',
+  },
+  reservoirs: {
+    title: 'Reservoir & Tank Management',
+    subtitle: 'Zone storage levels, capacities, and refill controls',
+  },
+  reports: {
+    title: 'Reports & CSV Export',
+    subtitle: 'Filterable municipal demo datasets with instant CSV download',
+  },
+  settings: {
+    title: 'Settings & Theme',
+    subtitle: 'Theme preference, FastAPI backend connection, and alert thresholds',
+  },
+}
 
 export default function App() {
-  const [data, setData] = useState(null)
-  const [scenario, setScenarioState] = useState('normal')
-  const [error, setError] = useState('')
-  async function refresh() {
-    try { setData(await getDashboardData()); setError('') }
-    catch (e) { setError(e.message) }
-  }
-  useEffect(() => { refresh(); const id = setInterval(refresh, 3000); return () => clearInterval(id) }, [])
-  async function changeScenario(value) {
-    await setScenario(value); setScenarioState(value); await refresh()
-  }
-  return <main className="mx-auto max-w-7xl p-6">
-    <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <div><p className="text-sm font-semibold uppercase tracking-widest text-cyan-700">Municipal command centre</p>
-        <h1 className="text-3xl font-bold">AquaSmart</h1><p className="text-slate-500">Smart City Water Supply · Demonstration data</p></div>
-      <span className="rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-800">SIMULATION MODE</span>
-    </header>
-    <section className="mb-6 rounded-2xl bg-white p-5 shadow-sm">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="font-bold">Scenario controls</h2><span className="text-sm text-slate-500">Current: {scenario.replace('_',' ')}</span></div>
-      <div className="flex flex-wrap gap-2">{['normal','high_demand','leakage','low_supply'].map(s =>
-        <button key={s} onClick={() => changeScenario(s)} className="rounded-lg bg-slate-900 px-4 py-2 text-sm text-white hover:bg-cyan-800">{s.replace('_',' ')}</button>)}</div>
-    </section>
-    {error && <p className="mb-4 rounded-xl bg-red-100 p-4 text-red-800">{error}</p>}
-    {!data ? <p>Connecting to simulation backend…</p> : <>
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {data.telemetry.map(t => <article key={t.zone_id} className="rounded-2xl bg-white p-4 shadow-sm">
-          <p className="text-sm text-slate-500">{t.zone_name}</p><p className="mt-2 text-2xl font-bold">{t.inlet_flow_lpm} <small className="text-sm font-normal">L/min</small></p>
-          <p className="mt-2 text-sm">Pressure: {t.pressure_bar} bar</p><p className="text-sm">Tank: {t.tank_level_pct}%</p>
-        </article>)}
-      </section>
-      <section className="mt-6 grid gap-4 lg:grid-cols-2">
-        <article className="rounded-2xl bg-white p-5 shadow-sm"><h2 className="mb-3 text-lg font-bold">Next-day demand forecast</h2>
-          {data.forecast.map(f => <div key={f.zone_id} className="flex justify-between border-b py-2 text-sm"><span>{f.zone_name}</span><strong>{Number(f.predicted_demand_liters).toLocaleString()} L</strong></div>)}</article>
-        <article className="rounded-2xl bg-white p-5 shadow-sm"><h2 className="mb-3 text-lg font-bold">Alerts</h2>
-          {data.alerts.length ? data.alerts.map((a,i) => <p key={i} className="mb-2 rounded-lg bg-red-50 p-3 text-sm text-red-800">{a.zone_name}: {a.message}</p>) : <p className="text-sm text-emerald-700">No active alerts in this scenario.</p>}</article>
-      </section>
-      <article className="mt-6 rounded-2xl bg-white p-5 shadow-sm"><h2 className="mb-3 text-lg font-bold">Recommended water allocation</h2>
-        {data.allocation.allocations.map(a => <div key={a.zone_id} className="grid grid-cols-3 gap-2 border-b py-3 text-sm"><span>{a.zone_name}</span><span>{Number(a.recommended_allocation_liters).toLocaleString()} L allocated</span><strong>{Number(a.shortage_liters).toLocaleString()} L shortage</strong></div>)}</article>
-    </>}
-    <p className="mt-8 text-xs text-slate-500">Prototype only. Zone names, sensor values, consumption records and forecasts are illustrative simulated data, not official municipal measurements.</p>
-  </main>
+  const [activePage, setActivePage] = useState('overview')
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [theme, setTheme] = useState('light')
+
+  const {
+    mode,
+    setMode,
+    baseUrl,
+    setBaseUrl,
+    scenario,
+    changeScenario,
+    pollingMs,
+    setPollingMs,
+    isPolling,
+    setIsPolling,
+    data,
+    history24h,
+    liveBuffer,
+    error,
+    testBackend,
+    refresh,
+    weatherParams,
+    setWeatherParams,
+    thresholds,
+    setThresholds,
+    supplyOverrideLiters,
+    setSupplyOverrideLiters,
+    priorityWeighted,
+    setPriorityWeighted,
+    acknowledgedAlertIds,
+    acknowledgeAlert,
+    clearAcknowledgements,
+  } = useAquaData()
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (theme === 'dark') {
+      root.classList.add('dark')
+    } else {
+      root.classList.remove('dark')
+    }
+  }, [theme])
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
+  const meta = PAGE_META[activePage] || PAGE_META.overview
+  const alertCount = data?.alerts?.length || 0
+
+  return (
+    <div className="flex min-h-screen bg-[#f4f7fb] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <Sidebar
+        activePage={activePage}
+        onSelectPage={setActivePage}
+        alertCount={alertCount}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar
+          pageTitle={meta.title}
+          pageSubtitle={meta.subtitle}
+          scenario={scenario}
+          onChangeScenario={changeScenario}
+          mode={mode}
+          isPolling={isPolling}
+          onTogglePolling={() => setIsPolling((p) => !p)}
+          onRefresh={refresh}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenMobile={() => setMobileOpen(true)}
+        />
+
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+          {error && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300">
+              <span>{error}</span>
+              <button
+                onClick={() => setMode('demo')}
+                className="rounded-lg bg-red-700 px-3 py-1 font-semibold text-white hover:bg-red-800"
+              >
+                Switch to Demo Mode
+              </button>
+            </div>
+          )}
+
+          {!data ? (
+            <div className="flex h-64 items-center justify-center rounded-2xl border border-slate-200 bg-white text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+              Initializing AquaSmart telemetry...
+            </div>
+          ) : (
+            <>
+              {activePage === 'overview' && (
+                <OverviewPage
+                  data={data}
+                  history24h={history24h}
+                  scenario={scenario}
+                  onNavigate={setActivePage}
+                />
+              )}
+              {activePage === 'network' && (
+                <NetworkMapPage data={data} onRefresh={refresh} />
+              )}
+              {activePage === 'pipeline' && (
+                <PipelineStructurePage data={data} scenario={scenario} />
+              )}
+              {activePage === 'monitoring' && (
+                <MonitoringPage data={data} liveBuffer={liveBuffer} history24h={history24h} />
+              )}
+              {activePage === 'forecast' && (
+                <ForecastPage
+                  data={data}
+                  scenario={scenario}
+                  weatherParams={weatherParams}
+                  onChangeWeatherParams={setWeatherParams}
+                />
+              )}
+              {activePage === 'alerts' && (
+                <AlertsPage
+                  data={data}
+                  acknowledgedIds={acknowledgedAlertIds}
+                  onAcknowledge={acknowledgeAlert}
+                  onClearAcknowledgements={clearAcknowledgements}
+                  onChangeScenario={changeScenario}
+                />
+              )}
+              {activePage === 'allocation' && (
+                <AllocationPage
+                  data={data}
+                  supplyOverrideLiters={supplyOverrideLiters}
+                  onChangeSupplyOverride={setSupplyOverrideLiters}
+                  priorityWeighted={priorityWeighted}
+                  onChangePriorityWeighted={setPriorityWeighted}
+                />
+              )}
+              {activePage === 'reservoirs' && (
+                <ReservoirPage data={data} thresholds={thresholds} />
+              )}
+              {activePage === 'reports' && <ReportsPage data={data} scenario={scenario} />}
+              {activePage === 'settings' && (
+                <SettingsPage
+                  theme={theme}
+                  onToggleTheme={toggleTheme}
+                  mode={mode}
+                  onChangeMode={setMode}
+                  baseUrl={baseUrl}
+                  onChangeBaseUrl={setBaseUrl}
+                  pollingMs={pollingMs}
+                  onChangePollingMs={setPollingMs}
+                  thresholds={thresholds}
+                  onChangeThresholds={setThresholds}
+                  onTestBackend={testBackend}
+                />
+              )}
+            </>
+          )}
+        </main>
+
+        <footer className="border-t border-slate-200/80 px-6 py-3 text-center text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          AquaSmart Prototype · Butibori Nagar Parishad · All zones, sensor readings, and forecasts
+          are illustrative DEMO DATA, not official municipal statistics or pipeline locations.
+        </footer>
+      </div>
+    </div>
+  )
 }
